@@ -38,7 +38,7 @@
   }
   function enfeitar(raiz) {
     (raiz || document).querySelectorAll('.codebox').forEach((cb) => {
-      if (cb.querySelector('.cb-rodar')) return;
+      if (cb.querySelector('.cb-rodar,.cb-script,[onclick*="AIS_pacotes.rodar"]')) return;
       const lang = (cb.querySelector('.cb-lang') || {}).textContent || '';
       const code = (cb.querySelector('pre code') || cb.querySelector('pre') || {}).textContent || '';
       if (!LINGUAS.test(lang.trim()) && !PARECE.test(code)) return;
@@ -64,7 +64,7 @@
     const b = document.createElement('button'); b.id = 'termChatBtn'; b.className = 'btn sm'; b.title = 'Liga/desliga o terminal no chat: os comandos que a IA mandar ganham ▶ Rodar';
     b.onclick = trocar; bar.appendChild(b); aplicar();
   }
-  new MutationObserver((ms) => { if (!ligadoModo()) return; for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) enfeitar(n); })
+  let __tc = 0; new MutationObserver(() => { if (!ligadoModo() || __tc) return; __tc = setTimeout(() => { __tc = 0; enfeitar(document.getElementById('messages') || document); }, 400); })
     .observe(document.body, { childList: true, subtree: true });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', botao); else botao();
   window.AIS_termChat = { rodar, trocar, comandos };

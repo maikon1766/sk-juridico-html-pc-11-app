@@ -23,6 +23,7 @@ module.exports = function iniciarTerminal({ porta, base, origem }) {
   });
   wss.on('connection', (ws) => {
     let cwd = base, buf = '', hist = [], hi = 0, proc = null, pronto = false, linhaProc = '';
+    let envS = Object.assign({}, process.env); // 15/12: 'set X=...' vale para as próximas linhas (SK_PROCESSO, SKPY…)
     const mandar = (t) => { if (ws.readyState === 1) ws.send(Buffer.concat([Buffer.from('0'), Buffer.from(String(t).replace(/\r?\n/g, '\r\n'), 'utf8')])); };
     // prompt curto: dentro da pasta do Mini SK mostra só o nome do projeto (o caminho todo ocupava 4 linhas)
     const curto = () => { const rel = path.relative(base, cwd); return (!rel || (!rel.startsWith('..') && !path.isAbsolute(rel))) ? '📁 ' + (rel || 'Mini-SK') : cwd; };
@@ -43,22 +44,23 @@ module.exports = function iniciarTerminal({ porta, base, origem }) {
       linha = linha.trim();
       if (!linha) return prompt();
       hist.push(linha); hi = hist.length;
-      const cd = linha.match(/^cd(?:\s+(.*))?$/i);
+      const cd = /&&|\|\||[&|;]/.test(linha) ? null : linha.match(/^cd(?:\s+(.*))?$/i); // 'cd x && y' vai inteiro para o Windows
       if (cd) {
         const alvo = expandir(cd[1] || '');
         if (fs.existsSync(alvo) && fs.statSync(alvo).isDirectory()) cwd = alvo; else mandar('\r\nPasta não existe: ' + alvo);
         return prompt();
       }
       if (/^(cls|clear)$/i.test(linha)) { mandar('\x1b[2J\x1b[H'); return prompt(); }
-      const cmd = WIN ? 'chcp 65001>nul & ' + linha : linha;
+      const envf = /\b(set|export|unset)\b/i.test(linha) ? path.join(os.tmpdir(), 'sk-env-' + process.pid + '-' + Date.now() + '.txt') : '';
+      const cmd = WIN ? 'chcp 65001>nul & ' + linha + (envf ? ' & set >"' + envf + '"' : '') : linha + (envf ? '; env -0 >"' + envf + '"' : '');
       try {
-        proc = spawn(cmd, { cwd, shell: WIN ? true : '/bin/bash', windowsHide: true, detached: !WIN, env: Object.assign({}, process.env, { FORCE_COLOR: '1', npm_config_color: 'always' }) });
+        proc = spawn(cmd, { cwd, shell: WIN ? true : '/bin/bash', windowsHide: true, detached: !WIN, env: Object.assign({}, envS, { FORCE_COLOR: '1', npm_config_color: 'always' }) });
       } catch (e) { mandar('\r\n' + e.message); proc = null; return prompt(); }
       const meu = proc; RODANDO.add(meu.pid);
       proc.stdout.on('data', (d) => mandar(d.toString('utf8')));
       proc.stderr.on('data', (d) => mandar(d.toString('utf8')));
       proc.on('error', (e) => mandar('\r\n' + e.message));
-      proc.on('close', (code) => { RODANDO.delete(meu.pid); proc = null; linhaProc = ''; if (code) mandar('\r\n\x1b[33m[terminou com código ' + code + ']\x1b[0m'); prompt(); });
+      proc.on('close', (code) => { RODANDO.delete(meu.pid); if (envf) { try { const raw = fs.readFileSync(envf, 'utf8'); const novo = {}; for (const t of (WIN ? raw.split(/\r?\n/) : raw.split('\0'))) { const i = t.indexOf('='); if (i > 0) novo[t.slice(0, i)] = t.slice(i + 1); } if (Object.keys(novo).length) { delete novo.FORCE_COLOR; delete novo.npm_config_color; envS = novo; } fs.unlinkSync(envf); } catch {} } proc = null; linhaProc = ''; if (code) mandar('\r\n\x1b[33m[terminou com código ' + code + ']\x1b[0m'); prompt(); });
     }
     function tecla(t) {
       if (proc) { // um comando está rodando: o que você digita vai para ele

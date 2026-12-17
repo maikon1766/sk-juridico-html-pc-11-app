@@ -1,11 +1,12 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<script id="sem-cache">if("serviceWorker"in navigator)navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.unregister()})}).catch(function(){});if(window.caches)caches.keys().then(function(k){k.forEach(function(n){caches.delete(n)})}).catch(function(){});</script><style>/* sem esticar (só na página: no * travava a rolagem) */html,body{overscroll-behavior:none}</style>
+<script id="sem-cache">if("serviceWorker"in navigator)navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.unregister()})}).catch(function(){});if(window.caches)caches.keys().then(function(k){k.forEach(function(n){caches.delete(n)})}).catch(function(){});</script>
+<style id="tela-firme">html{height:100%;overflow:hidden;overscroll-behavior:auto!important}body{position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}</style><script id="tela-firme-guarda">(function(){var K="tela-firme:desligada";function desligar(){var s=document.getElementById("tela-firme");if(s)s.remove();var n=document.createElement("style");n.textContent="html,body{overscroll-behavior:auto!important}";(document.head||document.documentElement).appendChild(n);}try{if(localStorage.getItem(K)==="1"){desligar();return;}}catch(e){}var y0=0,el=null,p0=0,falhas=0;function rol(n){for(;n&&n.nodeType===1;n=n.parentElement){var c=getComputedStyle(n);if(/(auto|scroll)/.test(c.overflowY)&&n.scrollHeight>n.clientHeight+2)return n;}return null;}addEventListener("touchstart",function(e){if(e.touches.length!==1){el=null;return;}y0=e.touches[0].clientY;el=rol(e.target);p0=el?el.scrollTop:0;},{passive:true,capture:true});addEventListener("touchend",function(e){if(!el)return;var dy=e.changedTouches[0].clientY-y0;if(Math.abs(dy)<60)return;var a=el,pp=p0,max=a.scrollHeight-a.clientHeight,podia=dy<0?pp<max-2:pp>2;if(!podia)return;setTimeout(function(){if(Math.abs(a.scrollTop-pp)<1){falhas++;if(falhas>=2){try{localStorage.setItem(K,"1")}catch(x){}desligar();}}else falhas=0;},300);},{passive:true,capture:true});})();</script><style>/* sem esticar (só na página: no * travava a rolagem) */html,body{overscroll-behavior:none}</style>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<style id="tela-firme">html{height:100%;overflow:hidden;overscroll-behavior:auto!important}body{position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}</style><script id="tela-firme-guarda">(function(){var K="tela-firme:desligada";function desligar(){var s=document.getElementById("tela-firme");if(s)s.remove();var n=document.createElement("style");n.textContent="html,body{overscroll-behavior:auto!important}";(document.head||document.documentElement).appendChild(n);}try{if(localStorage.getItem(K)==="1"){desligar();return;}}catch(e){}var y0=0,el=null,p0=0,falhas=0;function rol(n){for(;n&&n.nodeType===1;n=n.parentElement){var c=getComputedStyle(n);if(/(auto|scroll)/.test(c.overflowY)&&n.scrollHeight>n.clientHeight+2)return n;}return null;}addEventListener("touchstart",function(e){if(e.touches.length!==1){el=null;return;}y0=e.touches[0].clientY;el=rol(e.target);p0=el?el.scrollTop:0;},{passive:true,capture:true});addEventListener("touchend",function(e){if(!el)return;var dy=e.changedTouches[0].clientY-y0;if(Math.abs(dy)<60)return;var a=el,pp=p0,max=a.scrollHeight-a.clientHeight,podia=dy<0?pp<max-2:pp>2;if(!podia)return;setTimeout(function(){if(Math.abs(a.scrollTop-pp)<1){falhas++;if(falhas>=2){try{localStorage.setItem(K,"1")}catch(x){}desligar();}}else falhas=0;},300);},{passive:true,capture:true});})();</script>
-<!-- 🧷 tela firme (09/12-M): sem zoom com os dedos, sem escorregar para o lado, sem chiclete -->
+<style id="sem-chiclete">html,body{overscroll-behavior:none}</style>
+<!-- 🧷 tela firme (10/12-D): sem zoom com os dedos, sem escorregar para o lado, sem chiclete -->
 
 <meta name="theme-color" content="#0d1117">
 <title>AI Studio PC</title>
@@ -249,7 +250,7 @@ select:focus,input:focus,textarea:focus{border-color:var(--accent)}
 <!-- ======================= HEADER ======================= -->
 <div class="header">
   <button class="btn icon" onclick="MODULE_UI.toggleSidebar()" title="Conversas">☰</button>
-  <h1>🤖<span class="full"> AI Studio PC</span> <small style="font-size:11px;opacity:.7;border:1px solid var(--border);border-radius:99px;padding:1px 7px">v09/12-M</small> <small id="pcSalvo" style="font-size:11px;opacity:.6;font-weight:400"></small></h1>
+  <h1>🤖<span class="full"> AI Studio PC</span> <small style="font-size:11px;opacity:.7;border:1px solid var(--border);border-radius:99px;padding:1px 7px">v15/12-R</small> <small id="pcSalvo" style="font-size:11px;opacity:.6;font-weight:400"></small></h1>
   <div class="hscroll">
     <select id="aiProvider" onchange="MODULE_Provider.onProviderChange()" title="Provedor de IA"></select>
     <select id="modelSelect" onchange="MODULE_Provider.onModelChange()" title="Modelo"></select>
@@ -540,7 +541,7 @@ const STATE = {
   isLoading: false, abort: null,
   _version: '2.0.0'
 };
-const VERSAO_PC = 'v09/12-M';
+const VERSAO_PC = 'v15/12-R';
 const S = () => STATE.settings;
 const activeConv = () => STATE.conversations[STATE.activeConvId];
 
@@ -1920,8 +1921,11 @@ INIT();
 <script src="js/pc-acoes.js"></script>
 <script src="js/zip-indice.js"></script>
 <script src="js/ponte-pai.js"></script>
+<script src="js/baixar-seguro.js"></script>
+<script src="js/previa-viva.js"></script>
 <script src="js/rodar-projeto.js"></script>
 <script src="js/editor-projeto.js"></script>
+<script src="js/github-projeto.js"></script>
 <script src="js/economico.js"></script>
 <script src="js/saldo-comum.js"></script>
 <script src="js/pacotes.js"></script>
@@ -1932,6 +1936,13 @@ INIT();
 <script src="js/conversa-celular.js"></script>
 <script src="js/partes-juntar.js"></script>
 <script src="js/terminal-chat.js"></script>
+<script src="js/receitas-prontas.js"></script>
+<script src="js/receitas-leitor.js"></script>
+<script src="js/receitas-guardar.js"></script>
+<script src="js/receitas.js"></script>
+<script src="js/ferramentas-extras.js"></script>
+<script src="js/juridico-motor.js"></script>
+<script src="js/modo-juridico.js"></script>
 <script src="js/tela-compacta.js"></script>
 <script src="js/kits-terminal.js"></script>
 <script src="js/ais-tudo.js"></script>

@@ -102,6 +102,7 @@ label.campo { display: block; font-size: 14px; color: var(--mut); margin: 10px 0
 .quadro-ferr { position: fixed; inset: 0; z-index: 50; background: var(--bg); display: flex; flex-direction: column; }
 .quadro-ferr[hidden] { display: none; }
 .quadro-ferr .barra { display: flex; gap: 8px; align-items: center; padding: 8px 10px; background: var(--tinta); color: #fff; }
+.quadro-ferr .barra .bt { background: #fff; color: #1e293b; border-color: transparent; font-weight: 600; }
 .quadro-ferr .barra b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .quadro-ferr iframe { flex: 1; width: 100%; border: 0; background: #fff; }
 .caixa { padding: 10px 12px; border-radius: 8px; border-left: 4px solid var(--ouro); background: var(--ouro-claro); margin: 10px 0; font-size: 14px; }
@@ -162,3 +163,23 @@ details > summary { cursor: pointer; }
   .barra-editor > * { flex: 0 0 auto; }
   .folha { min-height: 50vh; }
 }
+/* 10/12-G: título comprido de regra/modelo não alarga mais a lista além da tela */
+.lista { grid-template-columns: minmax(0, 1fr); }
+.lista > *, .grade > * { min-width: 0; }
+.item .info small { overflow-wrap: anywhere; }
+html { overflow-x: hidden; } body { overflow-x: clip; max-width: 100%; }
+
+/* 15/12 TEMA: escolha manual (🌙/☀️ na barra de cima) — vale mais que o automático do aparelho */
+:root[data-tema="escuro"] { --bg: #11151c; --papel: #1a202a; --fg: #e7eaf0; --mut: #9aa3b3; --linha: #2b3341; --tinta: #0d131c; --tinta-2: #2c4466; --ouro: #d9b35e; --ouro-claro: #2b2618; --bom: #7fd3a6; --bom-bg: #15281f; --ruim: #f19a90; --ruim-bg: #351b19; color-scheme: dark; }
+:root[data-tema="claro"] { --bg: #eef0f3; --papel: #ffffff; --fg: #1d2330; --mut: #5b6475; --linha: #d6dbe3; --tinta: #1d2a3a; --tinta-2: #2c4466; --ouro: #a07c2c; --ouro-claro: #f5ecd6; --bom: #2f7a55; --bom-bg: #e3f2ea; --ruim: #b3362b; --ruim-bg: #fbe7e4; color-scheme: light; }
+:root[data-tema="escuro"] .folha-fundo { background: #0b0e13; }
+:root[data-tema="claro"] .folha-fundo { background: #c9ced6; }
+:root[data-tema="escuro"] #entrada .ent-link { color: var(--ouro); }
+/* o que você ESCREVE sempre legível, nos dois temas */
+input, textarea, select, [contenteditable="true"]:not(.folha):not(.folha *) { background-color: var(--papel); color: var(--fg); }
+input::placeholder, textarea::placeholder { color: var(--mut); opacity: 1; }
+#bt-tema { padding: 5px 10px; font-size: 16px; }
+/* nada empurra a tela para o lado */
+img, video, canvas, iframe, table, pre { max-width: 100%; }
+pre { overflow-x: auto; white-space: pre-wrap; word-break: break-word; }
+main, .painel, .cartao { min-width: 0; overflow-wrap: anywhere; }

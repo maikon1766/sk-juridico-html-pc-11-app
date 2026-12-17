@@ -39,10 +39,10 @@ do $$ begin alter publication supabase_realtime add table public.mc_itens; excep
   const EMB = window.NUVEM_EMBUTIDA || {};
   const temEmb = () => !!(EMB.url && EMB.anon);
   const secreta = (k) => !!(window.Segredos && Segredos.ehSecreta(k));
-  // 20/11: se alguma vez foi guardada a chave SECRETA (service_role) no lugar da pública, ela é jogada fora aqui
+  // 20/11: se alguma vez foi guardada a chave SECRETA (service-role) no lugar da pública, ela é jogada fora aqui
   try { if (secreta(MC.pref.get(K.anon, ''))) MC.pref.set(K.anon, ''); } catch (e) {}
   const cfg = () => (temEmb() ? { url: String(EMB.url).replace(/\/+$/, ''), anon: EMB.anon } : { url: String(MC.pref.get(K.url, '')).replace(/\/+$/, ''), anon: secreta(MC.pref.get(K.anon, '')) ? '' : MC.pref.get(K.anon, '') });
-  function salvarConfig(u, a) { a = String(a || '').trim(); if (secreta(a)) throw new Error('🛡 Essa é a chave SECRETA (service_role / sb_secret). Ela não pode ficar no app. Cole a "anon public" ou a "publishable".'); MC.pref.set(K.url, String(u || '').trim()); MC.pref.set(K.anon, a); }
+  function salvarConfig(u, a) { a = String(a || '').trim(); if (secreta(a)) throw new Error('🛡 Essa é a chave SECRETA (service-role / sb_secret). Ela não pode ficar no app. Cole a "anon public" ou a "publishable".'); MC.pref.set(K.url, String(u || '').trim()); MC.pref.set(K.anon, a); }
   const sessao = () => MC.pref.get(K.sessao, null);
   // 🐘 ou ☁️ (a mesma escolha vale para o SK Jurídico HTML)
   const ehNeon = () => MC.pref.get('nuvem:tipo', 'supabase') === 'neon';
@@ -359,7 +359,7 @@ do $$ begin alter publication supabase_realtime add table public.mc_itens; excep
           '<div class="linha"><button class="bt primario" id="nv-sinc">🔄 Sincronizar agora</button><button class="bt" id="nv-tudo">⬆ Mandar tudo deste aparelho</button><button class="bt" id="nv-trazer" title="Começa do zero e traz TUDO que está na nuvem para este aparelho (junta, não apaga)">⬇ Trazer TUDO da nuvem</button></div>' +
           '<div class="linha"><button class="bt" id="nv-chaves-up">🔐 Guardar as chaves trancadas</button><button class="bt" id="nv-chaves-down">🔐 Trazer as chaves</button><button class="bt" id="nv-neon-sair">🚪 Desconectar</button></div>'
         : '<ol class="pequeno"><li>Entre no <b>neon.tech</b> (a conta que você já tem) e abra o projeto.</li><li>Toque em <b>Connect</b>.</li><li>Copie o endereço que começa com <b>postgresql://</b> (toque no 👁 "show password" antes, para vir com a senha).</li><li>Cole aqui e toque em <b>🔌 Conectar</b>: o app cria a tabela sozinho.</li></ol>' +
-          '<input class="campo" id="nv-neon" type="password" placeholder="postgresql://usuario:senha@ep-xxxx.neon.tech/neondb?sslmode=require" autocomplete="off">' +
+          '<input class="campo" id="nv-neon" type="password" placeholder="cole o endereço do Neon (começa com postgresql:/ /)" data-x="@ep-xxxx.neon.tech/neondb?sslmode=require" autocomplete="off">' +
           '<p class="mudo pequeno">⚠ Esse endereço tem a senha do banco: fica só neste aparelho. No outro aparelho, cole o mesmo.</p>' +
           '<div class="linha"><button class="bt primario" id="nv-neon-ligar">🔌 Conectar</button></div>') +
         '<p id="nuvem-status" class="pequeno">' + E(msg) + '</p>';

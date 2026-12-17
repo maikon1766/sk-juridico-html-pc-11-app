@@ -1,3 +1,14 @@
+# ⚖️ SK Jurídico HTML para PC — 16/12-AM (igual o Caça-Bug)
+
+**Do mesmo jeito do Caça-Bug que funciona no seu PC e no celular:**
+- **Programa .exe (igual o Caça-Bug):** mande esta pasta para um repositório **privado** no GitHub → **Actions** → "Programa .exe para Windows" → **Run workflow** → quando ficar verde, **Releases** → baixe **SKJuridicoHTML-Instalar.exe**. Abre numa janela própria, com o terminal do computador ligando sozinho.
+- **Sem .exe (plano B):** dois cliques em **SK-Juridico-PC.py** (precisa do Python): abre a janela preta (é o jurídico ligado) e o jurídico no Edge.
+
+**Novo:**
+- **⚡ AI Studio voltou** (botão ⚡ AI Studio em cima, e em 🧰 Ferramentas), igual o do Caça-Bug: 📜 receitas que rodam no PC e no celular, 💾 guardar/☁️ nuvem das receitas, ⚖️ Modo Jurídico, e no celular ele não fica pedindo Termux.
+- **⌨️ Terminal do computador no ⚡ Processar** funciona nos dois (no .exe e no .py): 📤 manda o texto e os arquivos do processo, 📜 receitas com ▶ Rodar, ↩ traz a saída para o texto, botãozinho flutuante ⌨️.
+- No celular: não estica, não trava, escuro/claro (🌙/☀️).
+
 # ⚖️ SK Jurídico HTML para PC (.exe) — 17/11-A
 
 O SK Jurídico HTML numa janela do Windows, **leve**: não tem servidor ligado por trás (o motor roda dentro da própria janela).

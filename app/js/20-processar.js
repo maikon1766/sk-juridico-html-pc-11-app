@@ -84,14 +84,14 @@
     $('#pr-ouvir').onclick = () => { if (!ultimo) return; if (J.voz.falando) J.voz.parar(); else J.voz.falar(ultimo.md); };
     J.on('voz', (f) => { const b = $('#pr-ouvir'); if (b) b.textContent = f ? '⏹ Parar voz' : '🔊 Ouvir'; });
     $('#pr-salvar').onclick = async () => { if (!ultimo) return; await J.db.guardar('documentos', { titulo: ultimo.titulo, html: ultimo.html, tipo: 'IA: ' + ultimo.nomeAcao, criado: Date.now() }); J.aviso('💾 Salvo em 📁 Documentos.', 'ok'); };
-    // 04/12: o chat agora é UM só (o AI Studio): o documento vai para a caixa dele
+    // 16/12: o AI Studio voltou (igual o Caça-Bug): o documento vai para a caixa dele
     $('#pr-conversar').onclick = () => {
       if (!ultimo) return;
       J.ferramentas.abrir('aistudio');
       const texto = 'DOCUMENTO "' + ultimo.titulo + '":\n' + ultimo.md + '\n\nSobre este documento: ';
       let n = 0; const tentar = () => {
         const f = [...document.querySelectorAll('iframe')].find((x) => /ai-studio/.test(x.dataset.arq || x.src || ''));
-        const ok = f && f.contentWindow && f.contentDocument && f.contentDocument.getElementById('userInput');
+        let ok = false; try { ok = f && f.contentWindow && f.contentDocument && f.contentDocument.getElementById('userInput'); } catch (e) {}
         if (ok) f.contentWindow.postMessage({ labMsg: { texto, juntar: false } }, '*');
         else if (n++ < 30) setTimeout(tentar, 300); else J.aviso('O chat demorou para abrir. Toque em 💬 Conversar de novo.');
       };

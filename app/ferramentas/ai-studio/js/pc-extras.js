@@ -14,6 +14,39 @@
   // 01/12: aberto DENTRO de outro programa do PC (jurídico, Laboratório): usa o terminal/voz/ponte de quem abriu
   try { if (!window.miniskPC) { let w = window; for (let i = 0; i < 4 && w.parent !== w; i++) { w = w.parent; if (w.miniskPC) { window.miniskPC = w.miniskPC; break; } } } } catch (e) {}
   const $id = (i) => document.getElementById(i);
+  // 15/12: 💻 SK TERMINAL (LIGAR-TERMINAL.bat / ABRIR-JURIDICO.bat) — aberto no NAVEGADOR do computador também tem terminal
+  const ehCelX = /Android|iPhone|iPad/i.test(navigator.userAgent || '');
+  try { let q = location.search + location.hash; try { q += parent.location.search + parent.location.hash; } catch (e) {} const m = /skterm=([\w-]+)/i.exec(q); if (m) localStorage.setItem('sk_term_token', m[1]); } catch (e) {}
+  const tokenTerm = () => { try { return localStorage.getItem('sk_term_token') || ''; } catch (e) { return ''; } };
+  const virouPC = (s) => { if (window.miniskPC && window.miniskPC.portas) return; window.miniskPC = { portas: { terminal: 7681 }, so: (/os=(\w+)/.exec(s) || [])[1] || 'win32', pasta: '', codigo: '', viaNavegador: true }; };
+  let achando = null;
+  function acharTerminalPC() {
+    if (window.miniskPC && window.miniskPC.portas) return Promise.resolve(true);
+    if (ehCelX) return Promise.resolve(false);
+    if (achando) return achando;
+    achando = new Promise((ok) => {
+      let w = null; const fim = (v) => { clearTimeout(t); try { w && w.close(); } catch (e) {} achando = null; ok(v); };
+      const t = setTimeout(() => fim(false), 2500);
+      try { w = new WebSocket('ws://127.0.0.1:7681/ws', ['tty']); } catch (e) { return fim(false); }
+      w.binaryType = 'arraybuffer';
+      w.onopen = () => w.send(JSON.stringify({ AuthToken: tokenTerm(), columns: 120, rows: 30 }));
+      w.onmessage = (e) => { const s = typeof e.data === 'string' ? e.data : new TextDecoder().decode(e.data);
+        if (s.includes('SK-PC-TERMINAL')) { virouPC(s); window.SK_TERM_CODIGO_ERRADO = false; fim(true); }
+        else if (s.includes('SK-TOKEN-ERRADO')) { window.SK_TERM_CODIGO_ERRADO = true; fim(false); } };
+      w.onerror = () => fim(false);
+    });
+    return achando;
+  }
+  if (!ehCelX && !window.miniskPC) setTimeout(acharTerminalPC, 400);
+  // 15/12-R: só "bate na porta" do terminal, sem abrir painel nem pedir Termux (se não tiver, o app faz sem ele)
+  function sondar(ms) {
+    return new Promise((ok) => {
+      let w = null, t = 0; const fim = (v) => { clearTimeout(t); try { w && w.close(); } catch (e) {} ok(v); };
+      t = setTimeout(() => fim(false), ms || 1500);
+      try { w = new WebSocket('ws://127.0.0.1:7681/ws', ['tty']); } catch (e) { return fim(false); }
+      w.onopen = () => fim(true); w.onerror = () => fim(false);
+    });
+  }
   const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const lerPref = (k, d) => { try { const v = localStorage.getItem('pc:' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
   const gravarPref = (k, v) => { try { localStorage.setItem('pc:' + k, JSON.stringify(v)); } catch (e) {} };
@@ -142,10 +175,11 @@
   function abrirTerminal() {
     let w = $id('pcTerm'); if (w) { w.remove(); try { ws && ws.close(); } catch (e) {} ws = null; return; }
     const portaPC = window.miniskPC && window.miniskPC.portas && window.miniskPC.portas.terminal;
-    const noPC = !!portaPC, porta = portaPC || 7681;
+    const noPC = !!portaPC, porta = portaPC || 7681, pcNav = !noPC && !ehCelX;
     w = document.createElement('div'); w.id = 'pcTerm';
     w.style.cssText = 'position:fixed;left:0;right:0;bottom:0;height:42vh;z-index:8000;background:#0b0f14;color:#d6e2f0;border-top:2px solid var(--accent);display:flex;flex-direction:column;overscroll-behavior:none';
-    w.innerHTML = '<div style="display:flex;gap:6px;align-items:center;padding:6px 8px;background:#111821;flex-wrap:wrap"><b style="flex:1">' + (noPC ? '⌨️ Terminal do computador' : '📱 Terminal do Termux') + '</b><button class="btn sm" id="ptIA">↩ Mandar para a IA</button><button class="btn sm" id="ptCtrlC">Ctrl+C</button><button class="btn sm" id="ptLimpar">Limpar</button>' + (noPC ? '' : '<button class="btn sm" id="ptDeNovo">🔁 Conectar</button>') + '<button class="btn sm" id="ptFechar">✕</button></div>' +
+    w.innerHTML = '<div style="display:flex;gap:6px;align-items:center;padding:6px 8px;background:#111821;flex-wrap:wrap"><b style="flex:1" id="ptTit">' + (noPC || pcNav ? '⌨️ Terminal do computador' : '📱 Terminal do Termux') + '</b><button class="btn sm" id="ptIA">↩ Mandar para a IA</button><button class="btn sm" id="ptCtrlC">Ctrl+C</button><button class="btn sm" id="ptLimpar">Limpar</button>' + (noPC ? '' : '<button class="btn sm" id="ptDeNovo">🔁 Conectar</button>') + '<button class="btn sm" id="ptFechar">✕</button></div>' +
+      '<div id="ptNav" style="display:flex;gap:6px;padding:4px 8px;background:#111821;overflow-x:auto;flex-wrap:nowrap">' + [['ls', '📂 O que tem aqui'], ['up', '⬆ Pasta de cima'], ['entrar', '📁 Entrar em…'], ['home', '🏠 Início'], ['down', '📥 Downloads'], ['proc', '⚖️ Processo'], ['abrir', '🗂 Abrir a pasta']].map(([k, n]) => '<button class="btn sm" data-nav="' + k + '" style="white-space:nowrap">' + n + '</button>').join('') + '</div>' +
       '<pre id="ptSaida" style="flex:1;overflow:auto;margin:0;padding:8px;font:12px/1.45 Consolas,monospace;white-space:pre-wrap;word-break:break-word"></pre>' +
       '<div style="display:flex;gap:6px;padding:6px 8px;background:#111821"><input id="ptLinha" style="flex:1;font-family:Consolas,monospace" placeholder="' + (noPC ? 'Digite um comando (ex.: ollama list) e Enter' : 'Comando do Termux (ex.: ls) e Enter') + '" autocomplete="off" autocapitalize="off"><button class="btn sm primary" id="ptRodar">▶</button></div>';
     document.body.appendChild(w);
@@ -165,14 +199,22 @@
       b.onclick = (e) => { const c = e.target.closest('[data-cp]'); if (!c) return; const t = c.dataset.cp === '1' ? TERMUX_INSTALAR : TERMUX_LIGAR; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('📋 Copiado: cole no Termux.', 'success')).catch(() => prompt('Copie:', t)); };
       out.after(b);
     };
+    const ajudaPC = () => {
+      if ($id('ptCodCx')) return;
+      escrever('\n💻 No computador, o terminal é o SK Terminal (vem junto do SK Jurídico):\n 1) Abra o jurídico pelo programa do PC: dois cliques em SK-Juridico-PC.py (ele liga o terminal sozinho).\n 2) Deixe a janela preta dele aberta (pode minimizar).\n 3) Se o app pedir um código, ele está no arquivo sk-terminal-codigo.txt da pasta TEMP; ou feche e abra o jurídico de novo pelo SK-Juridico-PC.py.\n');
+      const b = document.createElement('div'); b.id = 'ptCodCx'; b.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;padding:6px 8px;background:#111821';
+      b.innerHTML = '<input id="ptCod" placeholder="código da janela preta" autocomplete="off" autocapitalize="characters" style="flex:1;min-width:120px;font-family:Consolas,monospace;text-transform:uppercase"><button class="btn sm primary" id="ptCodOk">🔌 Conectar</button>';
+      out.after(b);
+      $id('ptCodOk').onclick = () => { const v = $id('ptCod').value.trim().toUpperCase(); if (v) { try { localStorage.setItem('sk_term_token', v); } catch (e) {} } b.remove(); conectar(); };
+    };
     const conectar = () => {
       try { ws && ws.close(); } catch (e) {}
-      try { ws = new WebSocket('ws://127.0.0.1:' + porta + '/ws', ['tty']); } catch (e) { escrever('Não conectei: ' + e.message + '\n'); if (!noPC) ajudaTermux(); return; }
+      try { ws = new WebSocket('ws://127.0.0.1:' + porta + '/ws', ['tty']); } catch (e) { escrever('Não conectei: ' + e.message + '\n'); if (pcNav) ajudaPC(); else if (!noPC) ajudaTermux(); return; }
       let abriu = false;
       ws.binaryType = 'arraybuffer';
-      ws.onopen = () => { abriu = true; ws.send(JSON.stringify({ AuthToken: '', columns: 120, rows: 30 })); if (!noPC) escrever('✅ Conectado ao Termux.\n'); };
-      ws.onmessage = (e) => { const u8 = new Uint8Array(e.data instanceof ArrayBuffer ? e.data : new TextEncoder().encode(e.data)); if (u8[0] === 48) escrever(new TextDecoder().decode(u8.subarray(1))); };
-      ws.onclose = () => { escrever('\n[terminal desligado]\n'); if (!abriu && !noPC && !$id('pcTerm').querySelector('[data-cp]')) ajudaTermux(); };
+      ws.onopen = () => { abriu = true; ws.send(JSON.stringify({ AuthToken: tokenTerm(), columns: 120, rows: 30 })); if (!noPC && !pcNav) escrever('✅ Conectado ao Termux.\n'); };
+      ws.onmessage = (e) => { const u8 = new Uint8Array(e.data instanceof ArrayBuffer ? e.data : new TextEncoder().encode(e.data)); if (u8[0] === 48) { const tx = new TextDecoder().decode(u8.subarray(1)); if (tx.includes('SK-TOKEN-ERRADO')) { escrever('❌ Falta o código do SK Terminal.\n'); ajudaPC(); return; } if (tx.includes('SK-PC-TERMINAL')) { virouPC(tx); const cx = $id('ptCodCx'); if (cx) cx.remove(); } escrever(tx.replace(/ ?SK-PC-TERMINAL os=\w+/, '')); }; };
+      ws.onclose = () => { escrever('\n[terminal desligado]\n'); if (!abriu && pcNav) ajudaPC(); else if (!abriu && !noPC && $id('pcTerm') && !$id('pcTerm').querySelector('[data-cp]')) ajudaTermux(); };
     };
     if ($id('ptDeNovo')) $id('ptDeNovo').onclick = conectar;
     conectar();
@@ -180,6 +222,22 @@
     window.PC_EXTRAS._mandar = mandar; window.PC_EXTRAS._ligado = () => !!(ws && ws.readyState === 1); window.PC_EXTRAS._escrever = escrever;
     const rodar = () => { const l = $id('ptLinha').value; $id('ptLinha').value = ''; mandar(l + '\r'); };
     $id('ptRodar').onclick = rodar;
+    // 📂 navegar nas pastas sem digitar comando
+    $id('ptNav').onclick = (e) => {
+      const b = e.target.closest('[data-nav]'); if (!b) return;
+      if (!(ws && ws.readyState === 1)) return toast('O terminal ainda não está ligado.', 'warn');
+      const win = !!(window.miniskPC && window.miniskPC.portas) && (window.miniskPC.so || 'win32') === 'win32';
+      const LS = win ? 'dir /o:gn' : 'ls -la';
+      const ir = (c) => { mandar(c + '\r'); setTimeout(() => mandar(LS + '\r'), 350); };
+      const k = b.dataset.nav;
+      if (k === 'ls') mandar(LS + '\r');
+      else if (k === 'up') ir('cd ..');
+      else if (k === 'home') ir('cd ~');
+      else if (k === 'down') ir(win || !ehCelX ? 'cd ~/Downloads' : 'cd ~/storage/downloads');
+      else if (k === 'proc') ir('cd ~/sk/processo');
+      else if (k === 'entrar') { const n = prompt('Nome da pasta para entrar (como aparece na lista):'); if (n && n.trim()) ir('cd "' + n.trim().replace(/"/g, '') + '"'); }
+      else if (k === 'abrir') mandar((win ? 'start "" .' : ehCelX ? 'termux-open .' : 'xdg-open .') + '\r');
+    };
     $id('ptLinha').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); rodar(); } });
     $id('ptCtrlC').onclick = () => mandar('\x03');
     $id('ptIA').onclick = () => {
@@ -320,7 +378,7 @@
     };
   }
 
-  window.PC_EXTRAS = { decodificar, fotoEmTexto, ocr, registrar, abrirPainel, abrirTerminal, falarNatural, abrirFerramentas, mandarParaChat, enviarEmPartes, partes, abrirMiniSK, converterBackup };
+  window.PC_EXTRAS = { sondar, acharTerminalPC, decodificar, fotoEmTexto, ocr, registrar, abrirPainel, abrirTerminal, falarNatural, abrirFerramentas, mandarParaChat, enviarEmPartes, partes, abrirMiniSK, converterBackup };
   ligarImportacao();
   ligarVoz();
   // 🦙 no programa do PC: se a IA escolhida é o Ollama, liga ele escondido (sem janela preta)

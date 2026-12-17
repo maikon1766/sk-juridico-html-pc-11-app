@@ -276,7 +276,7 @@
       total = d.count || (itens.length + novos.length);
       itens = itens.concat(novos);
       // 10/12: cada publicação vai para o 🗄 banco (processo, movimento, publicação e cliente)
-      try { if (PAI && PAI.bd) PAI.bd.djen(novos.map((c) => Object.assign({}, c, { cliente: ((clienteDo(c.processo) || {}).nome_completo) || '', sessao: sessao(c.texto) }))).then((r) => { if (r && r.msg) { const el = document.createElement('div'); el.className = 'msg ok'; el.textContent = r.msg; $('#status').appendChild(el); } }).catch((e) => console.warn(e)); } catch (e) {}
+      try { if (PAI && PAI.bd) PAI.bd.djen(novos.map((c) => Object.assign({}, c, { cliente: ((clienteDo(c.processo) || {}).nome_completo) || '', sessao: sessao(c.texto) })), store.get('dados', null)).then((r) => { if (r && r.msg) { const el = document.createElement('div'); el.className = 'msg ok'; el.textContent = r.msg; $('#status').appendChild(el); } }).catch((e) => console.warn(e)); } catch (e) {}
       status('');
       render();
       // marca como "vistas" para destacar as novas na próxima consulta

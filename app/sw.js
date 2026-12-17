@@ -1,6 +1,6 @@
 // Guarda o app para abrir sem internet. Páginas: busca a nova primeiro (atualiza sozinho);
 // arquivos do app: usa o guardado e atualiza por trás. Chamadas da IA nunca passam por aqui.
-const CACHE = 'sk-juridico-html-05-12-c';
+const CACHE = 'skjur-html-10-12-u';
 const BASE = ['./', './index.html', './css/app.css', './manifest.json', './lib/jszip.min.js', './icons/icon-192.png', './icons/icon-512.png',
   './js/00-core.js', './js/10-ia.js', './js/lib/nuvem-neon.js', './js/conta-neon-embutida.js', './js/lib/conta-neon.js', './js/12-online.js', './js/13-nuvem.js', './js/21-motor.js', './ferramentas/banco-neon.html', './js/12-voz.js', './js/16-internet.js', './js/15-importar.js', './js/18-texto.js', './js/25-regras.js', './js/20-processar.js', './js/30-editor.js', './js/35-docx.js',
   './js/lib/saldo-comum.js', './js/11-saldo.js', './js/40-conversa.js', './js/42-voz-conversa.js', './js/45-clientes.js', './js/50-documentos.js', './js/52-github.js', './js/55-biblioteca.js', './js/56-restaurar.js', './js/lib/playground-replit.js', './js/lib/reconhecer.js', './js/70-ferramentas.js', './js/80-config.js', './js/99-app.js'];

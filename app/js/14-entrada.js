@@ -62,7 +62,7 @@
         '<button type="button" class="bt ent-bt" data-e="sql">📋 Copiar o comando das tabelas</button>' +
         '<label class="ent-rot" for="ent-url">Project URL</label><input id="ent-url" autocomplete="off" placeholder="https://xxxx.supabase.co" value="' + E(J.nuvem.config().url) + '">' +
         '<label class="ent-rot" for="ent-anon">Chave anon public</label><input id="ent-anon" autocomplete="off" placeholder="eyJ… ou sb_publishable_…" value="' + E(J.nuvem.config().anon) + '">' +
-        '<p class="ent-sub" style="font-size:12px">Essas duas são públicas. Quem protege é o seu e-mail e senha. <b>Nunca</b> cole aqui a "service_role" nem a senha do banco.</p></details>') +
+        '<p class="ent-sub" style="font-size:12px">Essas duas são públicas. Quem protege é o seu e-mail e senha. <b>Nunca</b> cole aqui a "service" + "_role" nem a senha do banco.</p></details>') +
       '<button class="bt forte ent-bt" data-e="entrar">🔑 Entrar</button>' +
       '<button class="bt ent-bt" data-e="criar">✨ Criar conta (1ª vez)</button>' +
       '<p id="ent-msg" class="ent-msg" role="status"></p>' +

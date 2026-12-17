@@ -12,7 +12,10 @@
   const $ = (i) => document.getElementById(i);
   const toast = (t, tipo) => { try { MODULE_UI.toast(t, tipo || 'info'); } catch (e) { console.log(t); } };
   const TEXTO = /\.(html?|css|scss|less|js|mjs|cjs|jsx|ts|tsx|json|md|txt|py|sh|bat|cmd|ps1|sql|xml|svg|ya?ml|toml|ini|env\.example|csv|vue|svelte|php|java|kt|go|rs|rb|c|cpp|h|cs|webmanifest|gitignore)$/i;
-  const PULAR = /(^|\/)(node_modules|\.git|\.cache|__MACOSX|dist\/assets)\//;
+  const PULAR = /(^|\/)(node_modules|\.git|\.cache|\.pythonlibs|\.upm|__pycache__|\.npm|\.venv|venv|site-packages|\.gradle|\.next|\.expo|__MACOSX|coverage|dist\/assets)(\/|$)/;
+  const _pausa = () => new Promise((r) => setTimeout(r, 0));
+  const _aviso = (n) => { try { MODULE_UI.toast('📦 Lendo… ' + n + ' arquivos (pulando o lixo)', 'info'); } catch (e) {} };
+  const _grande = (f) => { if (f && f.size > 400e6) throw new Error('Esse .zip tem ' + (f.size / 1e9).toFixed(1) + ' GB — grande demais para o navegador. Passe antes pela receita 🗂 Raio-X da pasta (no PC): ela tira o lixo e faz um .zip pequeno.'); };
   const binarios = new Map(); // imagens e fontes do projeto (não viram aba, mas vão junto no ▶ Rodar)
   let nomeProjeto = '';
   const dec = new TextDecoder();
@@ -27,10 +30,10 @@
     files = [...files]; let arq = [], nome = 'projeto';
     if (files.length === 1 && /\.zip$/i.test(files[0].name)) {
       nome = files[0].name.replace(/\.zip$/i, '');
-      const z = await JSZip.loadAsync(files[0]);
-      for (const e of Object.values(z.files)) if (!e.dir && !PULAR.test(e.name)) arq.push({ p: e.name, u8: await e.async('uint8array') });
+      _grande(files[0]); const z = await JSZip.loadAsync(files[0]); let _n = 0;
+      for (const e of Object.values(z.files)) { if (e.dir || PULAR.test(e.name) || (e._data && e._data.uncompressedSize > 30e6)) continue; arq.push({ p: e.name, u8: await e.async('uint8array') }); if (++_n % 400 === 0) { _aviso(_n); await _pausa(); } }
     } else {
-      for (const f of files) { const p = f.webkitRelativePath || f.name; if (!PULAR.test(p)) arq.push({ p, u8: new Uint8Array(await f.arrayBuffer()) }); }
+      let _n = 0, _fora = 0; for (const f of files) { const p = f.webkitRelativePath || f.name; if (PULAR.test(p) || f.size > 30e6) { _fora++; continue; } arq.push({ p, u8: new Uint8Array(await f.arrayBuffer()) }); if (++_n % 400 === 0) { _aviso(_n); await _pausa(); } } if (_fora) try { MODULE_UI.toast('🧹 Pulei ' + _fora + ' arquivo(s) de lixo/grandes (node_modules, .cache, .pythonlibs…)', 'info'); } catch (e) {}
       if (files[0].webkitRelativePath) nome = files[0].webkitRelativePath.split('/')[0];
     }
     return { nome, arq: tirarPastaDeFora(arq) };
@@ -133,11 +136,11 @@
     inp.onchange = () => lidar(inp.files); pasta.onchange = () => lidar(pasta.files);
     const f = document.createElement('div'); f.style.cssText = 'position:fixed;inset:0;z-index:9700;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center';
     f.innerHTML = '<div style="width:100%;max-width:560px;background:var(--bg2,#161b22);color:var(--text,#c9d1d9);border:1px solid var(--border,#30363d);border-radius:14px 14px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom))"><h3 style="margin:0 0 6px;font-size:16px">📦 Trazer um projeto para o Editor</h3><p style="font-size:13px;opacity:.8;margin:0 0 10px">Cada arquivo vira uma aba, com o caminho certo. Depois: ▶ Rodar, ⌨ Terminal ou ⬇ Zip.</p>' +
-      '<div style="display:flex;flex-direction:column;gap:8px">' + (temCB ? '<button class="btn" data-o="cb">📁 O projeto em uso no Caça-Bug</button>' : '') + '<button class="btn" data-o="arq">📦 Um zip ou vários arquivos</button><button class="btn" data-o="pasta">📁 Uma pasta inteira</button>' + (window.miniskPC && window.miniskPC.portas ? '<button class="btn" data-o="pc">📥 Trazer de volta do PC (o que o terminal mudou)</button>' : '') + '<button class="btn" data-o="x">Cancelar</button></div></div>';
+      '<div style="display:flex;flex-direction:column;gap:8px">' + (temCB ? '<button class="btn" data-o="cb">📁 O projeto em uso no Caça-Bug</button>' : '') + '<button class="btn" data-o="gh">🐙 Do GitHub (meus repositórios)</button><button class="btn" data-o="arq">📦 Um zip ou vários arquivos</button><button class="btn" data-o="pasta">📁 Uma pasta inteira</button>' + (window.miniskPC && window.miniskPC.portas ? '<button class="btn" data-o="pc">📥 Trazer de volta do PC (o que o terminal mudou)</button>' : '') + '<button class="btn" data-o="x">Cancelar</button></div></div>';
     document.body.appendChild(f);
     f.onclick = async (e) => {
       const b = e.target.closest('[data-o]'); if (!b && e.target !== f) return; f.remove(); if (!b) return;
-      try { if (b.dataset.o === 'cb') await carregarNoEditor(await doCacaBug()); if (b.dataset.o === 'arq') inp.click(); if (b.dataset.o === 'pasta') pasta.click(); if (b.dataset.o === 'pc') await trazerDoPC(); } catch (er) { toast('⚠ ' + er.message, 'error'); }
+      try { if (b.dataset.o === 'cb') await carregarNoEditor(await doCacaBug()); if (b.dataset.o === 'gh') await window.AIS_github.abrir(); if (b.dataset.o === 'arq') inp.click(); if (b.dataset.o === 'pasta') pasta.click(); if (b.dataset.o === 'pc') await trazerDoPC(); } catch (er) { toast('⚠ ' + er.message, 'error'); }
     };
   }
 
@@ -160,13 +163,19 @@
       Promise.resolve(a === 'proj' ? escolherFonte() : a === 'rodar' ? rodar() : a === 'term' ? noTerminal() : baixarZip()).catch((er) => toast('⚠ ' + er.message, 'error'));
     });
   }
-  // 09/12: ZIP no 📂 do código não vira mais "um monte de letra": abre o projeto (cada arquivo vira uma aba)
+  // 09/12 · 10/12: ZIP por QUALQUER botão (📂 do código ou 📎 do chat) não vira mais "um monte de letra":
+  // abre o projeto no painel de código, cada arquivo numa aba, pronto para ▶ Rodar (sem gastar IA).
+  const ehZip = (f) => /\.zip$/i.test(f.name || '') || /zip/i.test(f.type || '');
   document.addEventListener('change', async (e) => {
-    const inp = e.target; if (!inp || inp.id !== 'fileImportCode') return;
-    const fs = [...(inp.files || [])]; if (!fs.some((f) => /\.zip$/i.test(f.name) || f.type === 'application/zip')) return;
-    e.stopImmediatePropagation(); e.preventDefault(); inp.value = '';
-    try { for (const f of fs) { if (/\.zip$/i.test(f.name) || f.type === 'application/zip') await carregarNoEditor(await lerArquivos([f])); } }
-    catch (er) { toast('⚠ ' + er.message, 'error'); }
+    const inp = e.target; if (!inp || (inp.id !== 'fileImportCode' && inp.id !== 'fileAttach')) return;
+    const fs = [...(inp.files || [])]; const zips = fs.filter(ehZip); if (!zips.length) return;
+    e.stopImmediatePropagation(); e.preventDefault();
+    const resto = fs.filter((f) => !ehZip(f));
+    try {
+      for (const f of zips) await carregarNoEditor(await lerArquivos([f]));
+      if (resto.length) { const ev = { target: { files: resto, value: '' } }; if (inp.id === 'fileAttach' && window.MODULE_Chat) MODULE_Chat.handleAttach(ev); else if (window.MODULE_Code) MODULE_Code.handleFileImport(ev); }
+    } catch (er) { toast('⚠ ' + er.message, 'error'); }
+    inp.value = '';
   }, true);
   window.AIS_editorProjeto = { carregarNoEditor, projetoDasAbas, rodar, baixarZip, noTerminal, trazerDoPC };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', montar); else montar();

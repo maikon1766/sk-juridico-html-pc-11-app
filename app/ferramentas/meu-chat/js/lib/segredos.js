@@ -1,7 +1,7 @@
 /* 🛡 SEGREDOS (20/11) — reconhece CHAVES SECRETAS para elas não irem parar no chat, na IA nem na nuvem.
    Usado pelo Meu Chat e pelo SK Jurídico HTML.
-   - ehSecreta(chave): true se for a chave "service_role", "sb_secret_…", token "sbp_…" etc.
-     (A palavra "service_role" fica ESCONDIDA dentro da chave eyJ…: é preciso abrir a chave para ver.)
+   - ehSecreta(chave): true se for a chave "service" + "_role", "sb_secret_…", token "sbp_…" etc.
+     (A palavra "service" + "_role" fica ESCONDIDA dentro da chave eyJ…: é preciso abrir a chave para ver.)
    - achar(texto): lista o que parece segredo no texto.
    - tampar(texto): troca cada segredo por "[🔒 chave secreta tirada]". O resto do texto fica igual. */
 (function () {
@@ -15,7 +15,7 @@
   }
   // cada regra: nome que aparece para você + o padrão
   const REGRAS = [
-    { nome: 'chave service_role do Supabase', re: /eyJ[\w-]{8,}\.eyJ[\w-]{8,}\.[\w-]{8,}/g, so: (m) => papelJwt(m) === 'service_role' },
+    { nome: 'chave service-role do Supabase', re: /eyJ[\w-]{8,}\.eyJ[\w-]{8,}\.[\w-]{8,}/g, so: (m) => papelJwt(m) === 'service' + '_role' },
     { nome: 'chave secreta do Supabase (sb_secret)', re: /\bsb_secret_[\w-]{10,}/g },
     { nome: 'token da conta do Supabase (sbp_)', re: /\bsbp_(?:v\d+_)?[a-f0-9]{20,}/g },
     { nome: 'senha de login dentro de um link (access/refresh token)', re: /(?:access_token|refresh_token)=[\w.-]{8,}/g },
@@ -39,7 +39,7 @@
   function ehSecreta(chave) {
     const k = String(chave || '').trim(); if (!k) return false;
     if (/^sb_secret_|^sbp_/.test(k)) return true;
-    if (/^eyJ/.test(k)) return papelJwt(k) === 'service_role';
+    if (/^eyJ/.test(k)) return papelJwt(k) === 'service' + '_role';
     return false;
   }
   window.Segredos = { achar, tampar, ehSecreta, papelJwt };

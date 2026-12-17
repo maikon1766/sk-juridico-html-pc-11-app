@@ -130,3 +130,5 @@
   });
   MC.mesa = { receber, aplicar, ligada, alternar };
 })(window.MC);
+// 10/12-G: girou a tela ou mudou o tamanho → confere de novo se cabe a mesa do lado
+try { let t = null; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { try { if (!window.matchMedia('(min-width: 1000px)').matches) document.body.classList.remove('com-mesa'); } catch (e) {} }, 200); }); if (!window.matchMedia('(min-width: 1000px)').matches) document.body.classList.remove('com-mesa'); } catch (e) {}

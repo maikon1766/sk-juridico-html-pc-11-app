@@ -177,6 +177,6 @@ ______________________________________
     $('#cl-mod-salvar').onclick = () => { const m = J.pref.get('cli:modelos', {}); const k = sel.value; if (ta.value.trim() === MODELOS_FABRICA[k].texto.trim()) delete m[k]; else m[k] = { texto: ta.value }; J.pref.set('cli:modelos', m); pintar(); J.aviso('💾 Modelo guardado.', 'ok'); };
     $('#cl-mod-orig').onclick = () => { const m = J.pref.get('cli:modelos', {}); delete m[sel.value]; J.pref.set('cli:modelos', m); pintar(); J.aviso('↩ Voltou ao original.', 'ok'); };
   }
-  J.clientes = { todos, guardar, abrir: () => J.abrirAba('clientes') };
+  J.clientes = { todos, guardar, apagar, abrir: () => J.abrirAba('clientes') };
   J.registrar({ aba: 'clientes', montar });
 })(window.J);

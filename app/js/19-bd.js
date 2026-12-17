@@ -100,9 +100,14 @@
   }
 
   // ── 🤖 DJEN: cada publicação → processo + movimento + publicação + cliente ──
-  async function djen(lista) {
+  async function djen(lista, eu) {
     let procs = 0, clis = 0, pubs = 0;
-    for (const c of lista || []) {
+    const oab = so(eu && eu.oab), nomeEu = normal(eu && eu.nome);
+    if (!oab && !nomeEu) return { msg: '🗄 Nada foi para o banco: toque em "Meus dados" aqui no robô (com seu nome e OAB) para ele guardar só as SUAS publicações.' };
+    const todas = (lista || []).length;
+    lista = (lista || []).filter((c) => (c.advs || []).some((a) => (oab && so(a.oab) === oab) || (nomeEu && normal(a.nome) === nomeEu)));
+    const fora = todas - lista.length;
+    for (const c of lista) {
       const num = so(c.processo); if (num.length < 15) continue;
       let cli = null; try { cli = await acharCliente(num, c.cliente, c.partes, c.advs); } catch (e) {}
       if (cli && cli._novo) clis++;
@@ -115,23 +120,26 @@
     }
     pintarResumo();
     const onde = ligado() ? 'no banco' : 'na fila (vai para o banco quando conectar)';
-    return { procs, clis, pubs, msg: '🗄 ' + procs + ' processo(s) ' + onde + (ligado() ? ', ' + pubs + ' publicação(ões) nova(s)' : '') + (clis ? ', ' + clis + ' cliente(s) novo(s) em 👥 Clientes (confira)' : '') + '.' };
+    if (!procs) return { msg: '🗄 Nada foi para o banco' + (fora ? ': nenhuma dessas ' + fora + ' publicação(ões) tem você como advogado.' : '.') };
+    return { procs, clis, pubs, msg: '🗄 ' + procs + ' processo(s) ' + onde + (ligado() ? ', ' + pubs + ' publicação(ões) nova(s)' : '') + (clis ? ', ' + clis + ' cliente(s) novo(s) em 👥 Clientes (confira)' : '') + (fora ? '. ' + fora + ' de outros advogados ficaram fora' : '') + '.' };
   }
 
   // ── 🔎 DataJud: processo + todos os movimentos (só entram os novos) ──
   async function datajud(r) {
     if (!r || !r.hits) return null;
-    let novos = 0, total = 0;
+    let novos = 0, total = 0, fora = 0;
     for (const h of r.hits) {
       const s = h._source || {}; const num = so(s.numeroProcesso || r.d); if (!num) continue;
       const movs = (s.movimentos || []).map((m) => ({ p: num, d: String(m.dataHora || ''), n: String(m.nome || ''), c: (m.complementosTabelados || []).map((c) => (c.descricao || c.nome || '') + (c.valor != null ? ': ' + c.valor : '')).join(' · '), f: 'datajud' }));
       const ult = movs.slice().sort((a, b) => b.d.localeCompare(a.d))[0];
       let cli = null; try { cli = await acharCliente(num, '', [], []); } catch (e) {}
+      if (!cli) { let ja = false; try { ja = ligado() && (await q('select 1 from sk_processos where numero = $1', [num])).length > 0; } catch (e) {} if (!ja) { fora++; continue; } }
       await mandar({ t: 'proc', d: { numero: num, cliente_id: cli ? cli.id : '', tribunal: s.tribunal || (r.t && r.t.nome) || '', classe: s.classe && s.classe.nome, orgao: s.orgaoJulgador && s.orgaoJulgador.nome, assuntos: (s.assuntos || []).map((a) => a.nome || (Array.isArray(a) ? a.map((x) => x.nome).join(' / ') : '')).join('; '), ultima_mov: ult ? ult.d : '', ultima_mov_nome: ult ? ult.n : '', fonte: 'datajud', dados: { grau: s.grau, ajuizamento: s.dataAjuizamento } } });
       total += movs.length;
       for (let i = 0; i < movs.length; i += 200) { const x = await mandar({ t: 'movs', d: movs.slice(i, i + 200) }); if (x) novos += x.length; }
     }
     pintarResumo();
+    if (fora && !total) return { novos: 0, total: 0, msg: '🗄 Não foi para o banco: esse processo não está em nenhum cliente seu (👥 Clientes). Ponha o número na ficha do cliente e consulte de novo.' };
     return { novos, total, msg: ligado() ? '🗄 Banco: ' + novos + ' movimento(s) novo(s) gravado(s) (de ' + total + ').' : '🗄 Guardado na fila: vai para o banco quando você conectar o Neon em 🗄 Meus dados.' };
   }
 
@@ -180,6 +188,12 @@
     painel = el;
     el.innerHTML =
       '<div class="cartao"><h2>🗄 Meus dados</h2><p class="peq mut">Banco de verdade no <b>Neon</b>, uma tabela para cada coisa. O 🤖 robô (DJEN e DataJud) grava aqui sozinho: cria o processo, os movimentos e o cliente.</p><div id="bd-resumo"></div><div id="bd-ver"></div></div>' +
+      '<div class="cartao"><h2>🧭 Como o banco funciona</h2><ol class="peq" style="margin:4px 0 8px;padding-left:20px">' +
+      '<li><b>☁️ Nuvem (⚙️ Config)</b>: a sua conta com e-mail e senha. Guarda os documentos e as configurações do app.</li>' +
+      '<li><b>🗄 Meus dados (esta tela)</b>: as tabelas de clientes, processos, movimentos e publicações que o 🤖 robô preenche. A IA pode olhar aqui dentro (🤖 Perguntar aos dados).</li>' +
+      '<li><b>🧰 Banco completo</b>: para ver e mexer em TODAS as tabelas do Neon, fazer backup e criar tabela.</li>' +
+      '<li><b>🔑 Chaves</b>: as chaves de IA ficam em ⚙️ Config; aqui você pode guardá-las trancadas no banco (🔐 abaixo). O token do CNJ/PDPJ sai da chave PEM em 🔐 Token do CNJ.</li></ol>' +
+      '<div class="linha" style="flex-wrap:wrap"><button class="bt" id="bd-abrir-banco">🧰 Abrir o Banco completo</button><button class="bt" id="bd-abrir-chaves">🔑 Gerenciador de chaves</button><button class="bt" id="bd-abrir-token">🔐 Token do CNJ/PDPJ</button></div></div>' +
       '<details class="cartao" id="bd-con"><summary><b>🔌 Conectar o banco</b></summary>' +
       '<ol class="peq"><li>Entre no <b>neon.tech</b> e abra o projeto.</li><li>Toque em <b>Connect</b> e copie o endereço que começa com <b>postgresql://</b>.</li><li>Cole abaixo e toque em <b>🔌 Conectar</b>. O app cria as tabelas sozinho.</li></ol>' +
       '<p class="peq">🛡 Esse endereço tem a senha do banco: fica <b>só neste aparelho</b>. <b>Nunca cole no chat.</b></p>' +
@@ -191,6 +205,7 @@
       '<div class="cartao"><h2>🤖 Perguntar aos dados</h2><p class="peq mut">Ex.: "quais processos tiveram movimento esta semana?", "clientes sem CPF", "publicações com julgamento virtual". A IA só LÊ, nunca muda nada. As chaves não entram.</p>' +
       '<textarea id="bd-perg" style="min-height:70px" placeholder="O que você quer saber?"></textarea><div class="linha" style="margin-top:6px"><button class="bt forte" id="bd-perguntar">🤖 Perguntar</button><button class="bt" id="bd-mapa">📋 Copiar o mapa do banco (para outra IA)</button></div><div id="bd-resp"></div>' +
       '<details style="margin-top:8px"><summary class="peq">🧑‍💻 Escrever a consulta eu mesmo (só leitura)</summary><textarea id="bd-sql" style="min-height:70px;font-family:monospace">select * from sk_processos order by atualizado desc limit 20</textarea><button class="bt" id="bd-rodar">▶ Rodar</button><div id="bd-sql-res"></div></details></div>' +
+      '<details class="cartao" id="bd-limpar"><summary><b>🧹 Apagar o que o robô trouxe</b></summary><p class="peq mut">Aqui aparecem os clientes que o robô criou e você ainda não conferiu (⚠). Desmarque os que são seus de verdade. Ao apagar, vão junto os processos, publicações e movimentos ligados a eles, no aparelho e no banco.</p><div id="bd-limpar-lista"><button class="bt" id="bd-limpar-ver">🔎 Mostrar a lista</button></div></details>' +
       '<details class="cartao"><summary><b>🔐 Chaves da Config no banco (trancadas)</b></summary><p class="peq mut">Guarda as chaves de IA da ⚙️ Config no banco, <b>trancadas com uma senha sua</b>. Em outro aparelho: conecte o banco, digite a mesma senha e toque em ⬇ Trazer. Sem a senha, ninguém lê (nem o Neon). Se esquecer a senha, não tem como abrir.</p>' +
       '<input id="bd-senha" type="password" autocomplete="new-password" placeholder="Senha do cofre (mínimo 8 letras)"><div class="linha" style="margin-top:6px"><button class="bt forte" id="bd-ch-subir">⬆ Guardar minhas chaves</button><button class="bt" id="bd-ch-descer">⬇ Trazer as chaves</button></div><p class="peq" id="bd-ch-st"></p></details>';
     const st = (t) => { $('#bd-st').textContent = t; };
@@ -209,6 +224,9 @@
           J.pref.set('bd:ok', true); $('#bd-conn').value = '';
           const n = await esvaziar(); st('✅ Conectado. Tabelas prontas.' + (n ? ' ' + n + ' coisa(s) da fila enviadas.' : '')); J.aviso('🗄 Banco conectado.', 'ok'); pintarResumo(); return;
         }
+        if (b.id === 'bd-abrir-banco' || b.id === 'bd-abrir-chaves' || b.id === 'bd-abrir-token') { J.ferramentas.abrir({ 'bd-abrir-banco': 'banco', 'bd-abrir-chaves': 'chaves', 'bd-abrir-token': 'token-pdpj' }[b.id]); return; }
+        if (b.id === 'bd-limpar-ver') { await listarRobo(); return; }
+        if (b.id === 'bd-limpar-tudo' || b.id === 'bd-limpar-orfaos') { await limpar(b.id === 'bd-limpar-orfaos'); return; }
         if (b.id === 'bd-sair') { J.pref.set('bd:ok', false); J.pref.set('bd:neon', ''); st('Desconectado. Nada foi apagado no Neon.'); pintarResumo(); return; }
         if (b.id === 'bd-fila') { const n = await esvaziar(); st(ligado() ? '✅ ' + n + ' enviada(s). Faltam ' + fila().length + '.' : 'Conecte o banco primeiro.'); pintarResumo(); return; }
         if (b.id === 'bd-clientes') { const l = await clientesLocais(); for (const c of l) await mandar({ t: 'cliente', d: c }); st('⬆ ' + l.length + ' cliente(s) ' + (ligado() ? 'no banco.' : 'na fila.')); pintarResumo(); return; }
@@ -242,6 +260,48 @@
       } catch (er) { J.aviso('🗄 ' + er.message, 'erro'); st('⚠ ' + er.message); }
     };
     pintarResumo();
+  }
+
+  // ── 🧹 apagar o que o robô trouxe (sempre pergunta antes) ──
+  async function robos() {
+    const m = new Map();
+    (await clientesLocais()).filter((c) => c.confirmar).forEach((c) => m.set(c.id, { id: c.id, nome: c.nome, processos: c.processos || '', local: true }));
+    if (ligado()) { try { (await q("select id, nome, processos from sk_clientes where confirmar and not apagado")).forEach((c) => { const x = m.get(c.id); if (x) x.banco = true; else m.set(c.id, { id: c.id, nome: c.nome, processos: c.processos || '', banco: true }); }); } catch (e) {} }
+    return [...m.values()].sort((a, b) => String(a.nome).localeCompare(String(b.nome)));
+  }
+  async function listarRobo() {
+    const el = $('#bd-limpar-lista'); el.innerHTML = '<p>⏳</p>';
+    const l = await robos(); let orf = 0;
+    if (ligado()) { try { orf = (await q("select count(*)::int as qtd from sk_processos where coalesce(cliente_id,'') = '' or cliente_id not in (select id from sk_clientes where not apagado)"))[0].qtd; } catch (e) {} }
+    el.innerHTML = (l.length ? '<p><label><input type="checkbox" id="bd-lp-todos" checked> <b>Marcar todos</b> (' + l.length + ')</label></p>' + l.map((c) => '<label style="display:block;padding:6px 0;border-bottom:1px solid var(--linha)"><input type="checkbox" class="bd-lp" value="' + E(c.id) + '" checked> ' + E(c.nome || '(sem nome)') + ' <span class="peq mut">' + E(String(c.processos).replace(/\n/g, ' · ')) + '</span></label>').join('') +
+      '<p><button class="bt" id="bd-limpar-tudo" style="color:#b91c1c;border-color:#b91c1c">🗑 Apagar os marcados</button></p>' : '<p>✅ Nenhum cliente do robô para conferir.</p>') +
+      (orf ? '<p class="peq">Também há <b>' + orf + '</b> processo(s) no banco sem cliente (de pesquisas avulsas).</p><p><button class="bt" id="bd-limpar-orfaos" style="color:#b91c1c;border-color:#b91c1c">🗑 Apagar os processos sem cliente</button></p>' : '');
+    const t = $('#bd-lp-todos'); if (t) t.onchange = () => document.querySelectorAll('.bd-lp').forEach((x) => { x.checked = t.checked; });
+  }
+  async function limpar(orfaos) {
+    if (orfaos) {
+      if (!confirm('Apagar do banco os processos SEM cliente, com as publicações e movimentos deles? Não tem como desfazer.')) return;
+      const sem = "select numero from sk_processos where coalesce(cliente_id,'') = '' or cliente_id not in (select id from sk_clientes where not apagado)";
+      await q('delete from sk_movimentos where processo in (' + sem + ')'); await q('delete from sk_publicacoes where processo in (' + sem + ')'); await q('delete from sk_processos where numero in (' + sem + ')');
+      J.aviso('🗑 Processos sem cliente apagados.', 'ok'); await listarRobo(); pintarResumo(); return;
+    }
+    const ids = [...document.querySelectorAll('.bd-lp:checked')].map((x) => x.value); if (!ids.length) return J.aviso('Nenhum marcado.', 'erro');
+    if (!confirm('Apagar ' + ids.length + ' cliente(s) criados pelo robô, com os processos, publicações e movimentos deles? Não tem como desfazer.')) return;
+    const lista = await robos(); const nums = [];
+    lista.filter((c) => ids.includes(c.id)).forEach((c) => String(c.processos).split(/\n|,|;/).forEach((p) => { if (so(p).length >= 15) nums.push(so(p)); }));
+    for (const id of ids) { try { await J.clientes.apagar(id); } catch (e) {} }
+    // tira da fila o que ainda não tinha subido
+    J.pref.set('bd:fila', fila().filter((op) => !((op.t === 'cliente' && ids.includes(op.d.id)) || (op.t === 'proc' && (ids.includes(op.d.cliente_id) || nums.includes(op.d.numero))) || (op.t === 'pub' && nums.includes(op.d.processo)) || (op.t === 'movs' && op.d.every((m) => nums.includes(m.p))))));
+    if (ligado()) {
+      const I = JSON.stringify(ids), N = JSON.stringify(nums);
+      const dele = "select numero from sk_processos where cliente_id in (select jsonb_array_elements_text($1::jsonb)) or numero in (select jsonb_array_elements_text($2::jsonb))";
+      await q('delete from sk_movimentos where processo in (' + dele + ')', [I, N]);
+      await q('delete from sk_publicacoes where cliente_id in (select jsonb_array_elements_text($1::jsonb)) or processo in (' + dele + ')', [I, N]);
+      await q('delete from sk_processos where numero in (' + dele + ')', [I, N]);
+      await q('delete from sk_clientes where id in (select jsonb_array_elements_text($1::jsonb))', [I]);
+    }
+    J.aviso('🗑 ' + ids.length + ' cliente(s) do robô apagado(s)' + (ligado() ? ', no aparelho e no banco.' : ' do aparelho.'), 'ok');
+    await listarRobo(); pintarResumo();
   }
 
   // quando um cliente é salvo/apagado no 👥 Clientes, o banco acompanha

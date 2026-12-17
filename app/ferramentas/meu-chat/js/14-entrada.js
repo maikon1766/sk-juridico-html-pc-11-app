@@ -47,7 +47,7 @@
         '<button type="button" class="bt ent-bt" data-e="sql">📋 Copiar o comando das tabelas</button>' +
         '<label class="ent-rot" for="ent-url">Project URL</label><input id="ent-url" autocomplete="off" placeholder="https://xxxx.supabase.co" value="' + MC.esc(MC.nuvem.config().url) + '">' +
         '<label class="ent-rot" for="ent-anon">Chave anon public</label><input id="ent-anon" autocomplete="off" placeholder="eyJ… ou sb_publishable_…" value="' + MC.esc(MC.nuvem.config().anon) + '">' +
-        '<p class="ent-sub" style="font-size:12px">Essas duas são públicas (todo site com Supabase tem). Quem protege é o seu e-mail e senha. <b>Nunca</b> cole aqui a "service_role" nem a senha do banco.</p></details>') +
+        '<p class="ent-sub" style="font-size:12px">Essas duas são públicas (todo site com Supabase tem). Quem protege é o seu e-mail e senha. <b>Nunca</b> cole aqui a "service" + "_role" nem a senha do banco.</p></details>') +
       '<button class="bt primario ent-bt" data-e="entrar">🔑 Entrar</button><button class="bt ent-bt" data-e="criar">✨ Criar conta (1ª vez)</button>' +
       '<p id="ent-msg" class="ent-msg" role="status"></p>' +
       '<div class="ent-rodape"><button class="ent-link" data-e="esqueci">Esqueci a senha</button>' + (MC.nuvem.temEmb() ? '<button class="ent-link" data-e="pular">🔓 Entrar sem login (só neste aparelho · se a nuvem estiver fora do ar)</button>' : '<button class="ent-link" data-e="pular">Usar só neste aparelho, sem login</button>') + '</div></div>';

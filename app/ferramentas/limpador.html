@@ -124,6 +124,16 @@ a{color:var(--acento)}
       <div class="repetidas" id="tiposPecas"></div>
       <div style="overflow:auto;max-height:320px;margin-top:6px"><table id="tabPecas" style="border-collapse:collapse;width:100%;font-size:.8rem"></table></div>
     </details>
+    <!-- limpador-10-12-E -->
+    <div style="border:1px solid var(--linha);border-radius:10px;padding:10px;margin:8px 0">
+      <b>🎚 Nível da limpeza</b> <span class="dica">(protege o texto: nunca apaga um pedaço grande de uma vez)</span>
+      <div class="linha-btns" style="margin-top:6px">
+        <label class="campo" style="flex-direction:row;align-items:center;gap:6px"><input type="radio" name="nivel" value="160" style="width:auto"> 🟢 Leve</label>
+        <label class="campo" style="flex-direction:row;align-items:center;gap:6px"><input type="radio" name="nivel" value="320" checked style="width:auto"> 🟡 Médio</label>
+        <label class="campo" style="flex-direction:row;align-items:center;gap:6px"><input type="radio" name="nivel" value="700" style="width:auto"> 🔴 Forte</label>
+      </div>
+      <p class="dica" style="margin:4px 0 0">Quando a regra acha a palavra numa linha comprida (texto embolado), sai <b>só o pedaço</b>, não a linha toda. Nada some sem aparecer em "🗑 O que saiu".</p>
+    </div>
     <div class="regras" id="regras"></div>
     <details id="detRep">
       <summary>Linhas que se repetem em muitas páginas (cabeçalho e rodapé) <span id="nRep"></span></summary>
@@ -146,7 +156,52 @@ a{color:var(--acento)}
         <div id="testeRegras"></div>
       </div>
     </details>
+    <!-- montador-10-12-F -->
+    <details id="detMontador" open style="border:2px solid var(--linha);border-radius:10px;padding:8px;margin:8px 0">
+      <summary><b>🧩 Montador de regras</b> <span class="dica">(guarde um jeito de limpar e use de novo: processo, INSS, embargos, backup…)</span></summary>
+      <div class="linha-btns" style="margin-top:8px">
+        <label class="campo" style="flex-direction:row;align-items:center;gap:6px">Perfil: <select id="perfil" style="width:auto;max-width:220px"></select></label>
+        <button class="btn sec peq" type="button" id="perfilUsar">✅ Usar</button>
+        <button class="btn sec peq" type="button" id="perfilSalvar">💾 Salvar como…</button>
+        <button class="btn sec peq" type="button" id="perfilApagar">🗑 Apagar</button>
+        <button class="btn sec peq" type="button" id="perfilExportar">⬇ Exportar</button>
+        <label class="btn sec peq" style="cursor:pointer">⬆ Importar<input type="file" id="perfilImportar" accept=".json" hidden></label>
+      </div>
+      <p class="dica" id="perfilSt" style="margin:4px 0"></p>
+      <div style="border:1px dashed var(--linha);border-radius:8px;padding:8px;margin-top:6px">
+        <b>🤖 Montar as regras com a IA</b> <span class="dica">(fale do seu jeito; ela escreve as regras e você vê o resultado antes)</span>
+        <textarea id="iaPedido" style="min-height:70px;margin-top:6px" placeholder="Ex.: tira as certidões de intimação e os comprovantes de envio, nunca mexe no laudo pericial, e puxa para mim a DER, a DIB e o número do benefício."></textarea>
+        <div class="linha-btns" style="margin-top:6px"><button class="btn peq" type="button" id="iaMontar">🤖 Montar regras</button><span class="dica">Usa a IA escolhida no passo 4 (dentro do jurídico pode ser "⚖️ A IA do SK Jurídico").</span></div>
+        <p class="dica" id="iaSt"></p>
+      </div>
+      <label style="display:block;margin-top:8px"><b>⭐ Nunca tirar (VIP)</b> <span class="dica">— uma palavra por linha. A linha ou parágrafo que tiver isso nunca sai, nem por regra.</span></label>
+      <textarea id="vip" placeholder="laudo pericial&#10;CID&#10;DER"></textarea>
+      <label class="regra" style="margin-top:8px"><input type="checkbox" id="rg-parecidas"><span>🔁 Tirar trechos repetidos ou quase iguais (modelos e citações copiados várias vezes)</span><span class="n" id="n-parecidas"></span></label>
+      <label class="campo" style="flex-direction:row;align-items:center;gap:6px">Parecido a partir de: <select id="simParecidas" style="width:auto"><option value="0.95">95% (quase idêntico)</option><option value="0.85" selected>85%</option><option value="0.75">75% (mais forte)</option></select></label>
+      <label style="display:block;margin-top:8px"><b>🎣 Capturar (puxar para fora)</b> <span class="dica">— uma palavra por linha (ou /regex/). Eu junto numa lista separada cada trecho onde aparece.</span></label>
+      <textarea id="capturar" placeholder="DER&#10;DIB&#10;qualidade de segurado"></textarea>
+      <label class="campo" style="flex-direction:row;align-items:center;gap:6px">Tamanho do trecho: <select id="capCtx" style="width:auto"><option value="200">curto</option><option value="500" selected>médio</option><option value="1200">longo</option></select></label>
+      <details id="detCap" style="margin-top:6px"><summary><b>🎣 Capturados</b> <span id="nCap"></span></summary>
+        <div class="linha-btns" style="margin:6px 0"><button class="btn sec peq" type="button" id="capCopiar">📋 Copiar</button><button class="btn sec peq" type="button" id="capBaixar">⬇ Baixar .txt</button><button class="btn sec peq" type="button" id="capMandar">➡ Mandar ao ⚡ Processar</button></div>
+        <div id="capLista" style="font-size:.82rem"></div>
+      </details>
+    </details>
+    <details id="detGuardar" style="border:1px solid var(--linha);border-radius:10px;padding:8px;margin:8px 0">
+      <summary><b>🎯 Ficar só com…</b> <span class="dica">(o contrário de tirar: guarda só os trechos que você quer)</span> <span id="nGuardar"></span></summary>
+      <p class="dica" style="margin:6px 0">Uma palavra ou frase por linha, do jeito que aparece no processo. Ex.: <code>Ante o exposto</code>, <code>JULGO</code>, <code>DISPOSITIVO</code>, <code>defiro</code>. Eu guardo o parágrafo que tem a palavra e mais alguns depois dele. O resto sai. Deixe vazio para não usar.</p>
+      <textarea id="guardar" placeholder="Ante o exposto&#10;JULGO&#10;DISPOSITIVO"></textarea>
+      <div class="linha-btns" style="margin-top:6px">
+        <label class="campo" style="flex-direction:row;align-items:center;gap:6px">Guardar junto: <select id="guardarCtx" style="width:auto"><option value="0">só o parágrafo</option><option value="2" selected>+ 2 parágrafos depois</option><option value="5">+ 5 parágrafos depois</option><option value="10">+ 10 parágrafos depois</option></select></label>
+        <button class="btn sec peq" type="button" id="guardarDec">Pôr as palavras das decisões</button>
+      </div>
+    </details>
     <div class="numeros" id="numeros"></div>
+    <details id="detSaiu" style="border:1px solid var(--linha);border-radius:10px;padding:8px;margin:8px 0">
+      <summary><b>🗑 O que saiu</b> <span id="nSaiu"></span></summary>
+      <p class="dica" style="margin:6px 0">Tudo o que as regras tiraram, com a página. Se aparecer coisa importante, desmarque a regra (o número ao lado dela mostra quantas vezes pegou) ou baixe o nível.</p>
+      <div class="linha-btns"><button class="btn sec peq" type="button" id="saiuBaixar">⬇ Baixar o que saiu (.txt)</button></div>
+      <div id="saiuLista" style="max-height:none;font-size:.82rem;margin-top:6px"></div>
+    </details>
     <details>
       <summary>Comparar uma página antes e depois</summary>
       <div class="linha-btns" style="margin:8px 0"><label class="campo" style="flex-direction:row;align-items:center;gap:8px">Página <input type="number" id="pgVer" min="1" value="1" style="width:110px"></label><select id="arqVer" style="width:auto;max-width:100%"></select></div>
@@ -315,7 +370,7 @@ const REGRAS = [
   { id: 'num', nome: 'Rodapé do PJe ("Num. 123 - Pág. 1", "Número do documento")', re: L('num\\.\\s*\\d+\\s*-\\s*p[áa]g\\.?\\s*\\d+|n[úu]mero do documento\\s*:|id\\.?\\s*:?\\s*\\d{6,}\\s*-\\s*p[áa]g|este documento foi gerado pelo usu[áa]rio|documento id\\s*\\d+'), on: true },
   { id: 'url', nome: 'Links de sistemas (PJe, eproc, e-SAJ, Projudi…)', re: /^.*https?:\/\/\S*(?:pje|eproc|esaj|e-saj|projudi|jus\.br|tjmg|trf\d|tst|stj|stf|seam|consulta|validar)\S*.*$/gim, on: true },
   { id: 'pagn', nome: 'Números de página e folha soltos ("fls. 12", "Página 3 de 40")', re: /^\s*(?:(?:fls?\.?|folhas?|p[áa]g(?:ina)?\.?)\s*\d+(?:\s*(?:de|\/)\s*\d+)?|\d{1,5}\s*(?:\/|de)\s*\d{1,5}|\d{1,5})\s*$/gim, on: true },
-  { id: 'cert', nome: 'Certificado digital, hash e blocos de código', re: /-----BEGIN [A-Z0-9 ]+-----[\s\S]*?-----END [A-Z0-9 ]+-----|^.*\b(?:hash|sha-?(?:1|256|512)|md5)\b\s*[:=].*$|[A-Za-z0-9+\/]{60,}={0,2}|\b[0-9a-f]{32,}\b/gim, on: true },
+  { id: 'cert', nome: 'Certificado digital, hash e blocos de código', re: /-{5}BEGIN [A-Z0-9 ]+-{5}[\s\S]*?-{5}END [A-Z0-9 ]+-----|^.*\b(?:hash|sha-?(?:1|256|512)|md5)\b\s*[:=].*$|[A-Za-z0-9+\/]{60,}={0,2}|\b[0-9a-f]{32,}\b/gim, on: true },
   { id: 'protoc', nome: 'Carimbo de protocolo e juntada automática', re: L('protocolad[oa] em\\s*\\d|juntad[oa] (?:em|aos autos em)\\s*\\d|documento juntado|recebid[oa] em\\s*\\d{2}\\/\\d{2}\\/\\d{4}\\s*\\d{2}:\\d{2}'), on: false },
   { id: 'certid', nome: 'Certidões automáticas de prazo e publicação (cuidado: podem importar)', re: L('certifico (?:que|para os devidos fins) (?:decorreu|transcorreu|expirou)|decurso de prazo|certid[ãa]o de publica[çc][ãa]o|disponibilizad[oa] no di[áa]rio|considera-se publicad'), on: false },
 ];
@@ -341,10 +396,37 @@ function acharRepetidas() {
   const minimo = Math.max(5, Math.ceil(comTexto * 0.15));
   E.repetidas = [...conta.entries()].filter(([n, c]) => c >= minimo && /[a-zà-ú]{3}/.test(n) && !/r\$|\bvalor\b|sal[áa]rio|remunera/.test(n)).sort((a, b) => b[1] - a[1]).slice(0, 80).map(([n, c]) => ({ n, c }));
 }
-function limparPagina(t, ativas, minhas, rep, contagem) {
+const nivelLinha = () => { const r = document.querySelector('input[name="nivel"]:checked'); return r ? +r.value : 320; };
+const NUCLEO = new WeakMap();
+function nucleo(r, cauda) { // a mesma regra, mas sem o "linha inteira" (^.* … .*$): pega só o pedaço + o resto da frase (até 120 letras)
+  const K = cauda ? r.re : (r.reN || (r.reN = new RegExp(r.re.source, r.re.flags))); if (NUCLEO.has(K)) return NUCLEO.get(K);
+  let src = r.re.source, n = null;
+  const sem = src.replace(/^\^(?:\.\*|\\s\*)/, '').replace(/\.\*\$$/, '');
+  if (sem !== src) { try { n = new RegExp('(?:' + sem + ')' + (cauda ? '[^.\\n]{0,120}' : ''), r.re.flags.includes('g') ? r.re.flags : r.re.flags + 'g'); } catch (e) { n = null; } }
+  NUCLEO.set(K, n); return n;
+}
+function desembolar(s, contagem) {
+  return s.split('\n').map((l) => { if (l.length <= 400) return l; contagem.desembolar = (contagem.desembolar || 0) + 1;
+    return l.replace(/\s+(?=(?:Num\.\s*\d|Assinado (?:eletronicamente|digitalmente)|Documento assinado|https?:\/\/|Este documento foi|Para conferir|P[áa]g(?:ina)?\.?\s*\d+\s*(?:de|\/)\s*\d+))/gi, '\n').replace(/([.!?;])\s+(?=[A-ZÀ-Ú0-9"“(])/g, '$1\n'); }).join('\n');
+}
+function limparPagina(t, ativas, minhas, rep, contagem, saiu, pg) {
   let s = t.replace(/\r/g, '');
+  if ($('#rg-desembolar') ? $('#rg-desembolar').checked : true) s = desembolar(s, contagem);
+  const LIM = nivelLinha(), anota = (x, nome) => { const v = x.trim(); if (v && saiu && saiu.length < 5000) saiu.push({ p: pg, r: nome, t: v.length > 300 ? v.slice(0, 300) + '…' : v }); };
   if (rep.size) { const ln = s.split('\n'), idx = []; ln.forEach((l, i) => { if (l.trim()) idx.push(i); }); const zona = new Set(idx.length <= 11 ? idx : idx.slice(0, 5).concat(idx.slice(-6))); s = ln.filter((l, i) => { if (!zona.has(i)) return true; const n = normLinha(l); if (rep.has(n)) { contagem.rep = (contagem.rep || 0) + 1; return false; } return true; }).join('\n'); }
-  for (const r of ativas.concat(minhas)) { if (!r.re) continue; r.re.lastIndex = 0; s = s.replace(r.re, () => { contagem[r.id || r.nome] = (contagem[r.id || r.nome] || 0) + 1; return ''; }); }
+  for (const r of ativas.concat(minhas)) { if (!r.re) continue; r.re.lastIndex = 0; const nome = r.id ? (r.nome || r.id) : r.nome;
+    const minha = !r.id;
+    s = s.replace(r.re, (m) => {
+      if (window.vipTem && vipTem(m)) { contagem.vip = (contagem.vip || 0) + 1; return m; }
+      const n = nucleo(r, !minha); let lim = LIM;
+      // regra SUA (nome, frase): a linha só sai inteira se for quase só aquilo; senão sai só o que você escreveu
+      if (minha && n) { n.lastIndex = 0; const mm = n.exec(m); n.lastIndex = 0; if (mm) lim = Math.min(LIM, Math.round(mm[0].length * 1.5) + 30); }
+      if (m.length > lim) { // tira SÓ o pedaço que bateu
+        if (!n) { if (!r.id && m.length > Math.max(LIM, 700)) { contagem.protegido = (contagem.protegido || 0) + 1; return m; } }
+        else { n.lastIndex = 0; let achou = 0; const fora = m.replace(n, (x) => { achou++; anota(x, nome); return ''; }); if (achou) contagem[r.id || r.nome] = (contagem[r.id || r.nome] || 0) + achou; else contagem.protegido = (contagem.protegido || 0) + 1; return achou ? fora : m; }
+      }
+      contagem[r.id || r.nome] = (contagem[r.id || r.nome] || 0) + 1; anota(m, nome); return '';
+    }); }
   s = s.replace(/(\p{L})-\n\s*(\p{Ll})/gu, '$1$2');
   if ($('#rg-juntar') ? $('#rg-juntar').checked : true) s = s.replace(/([^\n.!?:;])\n(?=\s*[a-zà-ú(])/g, '$1 ');
   return s.split('\n').map((l) => l.replace(/[ \t ]+/g, ' ').trim()).join('\n').replace(/\n{3,}/g, '\n\n').trim();
@@ -391,6 +473,8 @@ document.addEventListener('change', (e) => { const t = e.target && e.target.data
 document.addEventListener('click', (e) => {
   const id = e.target && e.target.id; if (!id) return;
   if (id === 'pcSoDec') { E.tiposOff = new Set((E.pecas || []).map((p) => p.tipo).filter((t) => !DECISOES.has(t))); montarPecas(); aplicar(); }
+  if (id === 'saiuBaixar') { baixar(nomeBase() + '-o-que-saiu.txt', (E.saiu || []).map((x) => '[' + x.p + ' · ' + x.r + ']\n' + x.t).join('\n\n')); return; }
+  if (id === 'guardarDec') { $('#guardar').value = ['Ante o exposto', 'Diante do exposto', 'Isto posto', 'Pelo exposto', 'JULGO', 'DISPOSITIVO', 'DEFIRO', 'INDEFIRO', 'Intime-se', 'ACORDAM', 'dou provimento', 'nego provimento'].join('\n'); $('#detGuardar').open = true; aplicar(); return; }
   if (id === 'pcTodas') { E.tiposOff = new Set(); montarPecas(); aplicar(); }
   if (id === 'pcIndice') baixar(nomeBase() + '-indice.txt', textoIndice());
   if (id === 'pcCopiarIndice') copiar(textoIndice(), $('#stLimpo'));
@@ -417,19 +501,31 @@ function montarRegras() {
   $('#regras').innerHTML = REGRAS.map((r) => '<label class="regra"><input type="checkbox" id="rg-' + r.id + '"' + (r.on ? ' checked' : '') + '><span>' + esc(r.nome) + '</span><span class="n" id="n-' + r.id + '"></span></label>').join('') +
     '<label class="regra"><input type="checkbox" id="rg-rep" checked><span>Linhas repetidas em muitas páginas (cabeçalho e rodapé)</span><span class="n" id="n-rep"></span></label>' +
     '<label class="regra"><input type="checkbox" id="rg-dup" checked><span>Páginas iguais (documento juntado de novo, procuração repetida)</span><span class="n" id="n-dup"></span></label>' +
+    '<label class="regra"><input type="checkbox" id="rg-desembolar" checked><span>Desembolar texto colado numa linha só (separa as frases antes de limpar)</span><span class="n" id="n-desembolar"></span></label>' +
     '<label class="regra"><input type="checkbox" id="rg-juntar" checked><span>Juntar linhas quebradas no meio da frase</span><span class="n"></span></label>' +
     '<label class="regra"><input type="checkbox" id="rg-marca" checked><span>Marcar o número da página no texto [p. 12] (a IA cita a página)</span><span class="n"></span></label>';
   $('#regras').addEventListener('change', () => aplicar());
+  if (window.__checksSalvos) Object.entries(window.__checksSalvos).forEach(([k, v]) => { const x = document.getElementById(k); if (x) x.checked = !!v; });
 }
 function montarRepetidas() {
   $('#nRep').textContent = '(' + E.repetidas.length + ')';
   $('#repetidas').innerHTML = E.repetidas.length ? E.repetidas.map((r, i) => '<label><input type="checkbox" data-rep="' + i + '"' + (E.desmarcadas.has(r.n) ? '' : ' checked') + '><span><code>' + esc(r.n) + '</code> · em ' + fmt(r.c) + ' páginas</span></label>').join('') : '<p class="dica">Nenhuma linha repetida o suficiente.</p>';
 }
+function guardarSo(t, contagem) {
+  const ps = String(($('#guardar') || {}).value || '').split('\n').map((x) => x.trim()).filter(Boolean); if (!ps.length || !t) return t;
+  const norm = (x) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const vipL = String(($('#vip') || {}).value || '').split('\n').map((x) => x.trim()).filter(Boolean);
+  const chaves = ps.concat(vipL).map(norm), ctx = +(($('#guardarCtx') || {}).value || 2);
+  let par = t.split(/\n\s*\n/); if (par.length < 4) par = t.split('\n');
+  const fica = new Set(); par.forEach((x, i) => { const n = norm(x); if (chaves.some((c) => n.includes(c))) for (let k = i; k <= i + ctx && k < par.length; k++) fica.add(k); });
+  if (fica.size) contagem.guardados = (contagem.guardados || 0) + 1;
+  return par.filter((_, i) => fica.has(i)).join('\n\n');
+}
 function aplicar() {
   const ativas = regrasAtivas(), minhas = minhasRegras().filter((r) => !r.erro);
   const rep = new Set($('#rg-rep') && !$('#rg-rep').checked ? [] : E.repetidas.filter((r) => !E.desmarcadas.has(r.n)).map((r) => r.n));
   const dup = $('#rg-dup') ? $('#rg-dup').checked : true, marca = $('#rg-marca') ? $('#rg-marca').checked : true;
-  const contagem = {}, vistas = new Map(); let antes = 0, depois = 0, vazias = 0, dups = 0; const blocos = []; const paginasLimpas = [];
+  const contagem = {}, vistas = new Map(), saiu = []; let antes = 0, depois = 0, vazias = 0, dups = 0; const blocos = []; const paginasLimpas = [];
   E.arqs.forEach((a, ai) => {
     const lim = [];
     blocos.push({ arq: ai, pag: 0, texto: '##### ARQUIVO ' + (ai + 1) + ': ' + a.nome + ' #####' });
@@ -437,7 +533,7 @@ function aplicar() {
     a.paginas.forEach((p, pi) => {
       antes += p.length;
       if (paginaFora(ai, pi)) { lim.push(''); return; }
-      let t = limparPagina(p, ativas, minhas, rep, contagem);
+      let t = guardarSo(limparPagina(p, ativas, minhas, rep, contagem, saiu, (E.arqs.length > 1 ? 'arq ' + (ai + 1) + ', ' : '') + 'p. ' + (pi + 1)), contagem);
       if (!p.trim()) { semTexto.push(pi + 1); vazias++; lim.push(''); return; }
       if (dup && t.length > 80) { const h = t.toLowerCase().replace(/\s+/g, ''); if (vistas.has(h)) { dups++; const o = vistas.get(h); t = '[página igual à p. ' + o.p + (o.a !== ai ? ' do arquivo ' + (o.a + 1) : '') + ']'; } else vistas.set(h, { a: ai, p: pi + 1 }); }
       lim.push(t);
@@ -446,9 +542,14 @@ function aplicar() {
     if (semTexto.length) blocos.push({ arq: ai, pag: 0, texto: '[' + semTexto.length + ' página(s) sem texto, provavelmente escaneadas: ' + faixas(semTexto) + ']' });
     a.semTexto = semTexto; paginasLimpas.push(lim);
   });
+  try { const pgs = blocos.filter((b) => b.pag > 0).map((b) => ({ b, p: (E.arqs.length > 1 ? 'arq ' + (b.arq + 1) + ', ' : '') + 'p. ' + b.pag, t: b.texto })); if (window.tirarParecidos) { tirarParecidos(pgs, saiu, contagem); pgs.forEach((x) => { depois += x.t.length - x.b.texto.length; x.b.texto = x.t; }); } if (window.capturar) capturar(pgs); } catch (e) { console.warn(e); }
   contagem.dup = dups;
   E.limpo = { blocos, paginasLimpas, antes, depois, vazias, dups };
   REGRAS.forEach((r) => { const el = $('#n-' + r.id); if (el) el.textContent = contagem[r.id] ? fmt(contagem[r.id]) : ''; });
+  E.saiu = saiu; const ns = $('#nSaiu'); if (ns) ns.textContent = '(' + fmt(saiu.length) + (saiu.length >= 5000 ? '+' : '') + ' trechos' + (contagem.protegido ? ' · ' + fmt(contagem.protegido) + ' pedaço(s) grande(s) protegido(s)' : '') + ')';
+  const sl = $('#saiuLista'); if (sl) sl.innerHTML = saiu.slice(0, 400).map((x) => '<div style="padding:4px 0;border-bottom:1px solid var(--linha)"><span class="dica">' + esc(x.p) + ' · ' + esc(String(x.r).slice(0, 50)) + '</span><br>' + esc(x.t) + '</div>').join('') + (saiu.length > 400 ? '<p class="dica">… e mais ' + fmt(saiu.length - 400) + '. Baixe o .txt para ver tudo.</p>' : '');
+  const ng = $('#nGuardar'); if (ng) ng.textContent = String(($('#guardar') || {}).value || '').trim() ? '(' + fmt(contagem.guardados || 0) + ' página(s) com trecho guardado)' : '';
+  const nd = $('#n-desembolar'); if (nd) nd.textContent = contagem.desembolar ? fmt(contagem.desembolar) : '';
   $('#n-rep').textContent = contagem.rep ? fmt(contagem.rep) : ''; $('#n-dup').textContent = dups ? fmt(dups) : '';
   const tot = E.arqs.reduce((x, a) => x + a.paginas.length, 0);
   $('#numeros').innerHTML = [
@@ -777,3 +878,100 @@ window.__lp = { E, aplicar, carregarExemplo, chamarIA, textoLimpo, dividir, linh
 
 </body>
 </html>
+
+<script>
+// 10/12-E: mudou nível ou "ficar só com" → limpa de novo
+(function () { let t = null; const de = () => { clearTimeout(t); t = setTimeout(() => { try { if (E.arqs && E.arqs.length) aplicar(); } catch (e) {} }, 350); };
+  document.addEventListener('change', (e) => { if (e.target && (e.target.name === 'nivel' || e.target.id === 'guardarCtx')) de(); });
+  document.addEventListener('input', (e) => { if (e.target && e.target.id === 'guardar') de(); }); })();
+</script>
+<script>
+/* ===== 10/12-F · 🧩 Montador de regras: perfis, ⭐ VIP, 🔁 parecidos, 🎣 captura, 🤖 IA ===== */
+(function () {
+  const CAMPOS = ['minhas', 'vip', 'guardar', 'guardarCtx', 'capturar', 'capCtx', 'simParecidas'];
+  const PRONTOS = {
+    '⚖️ Só as decisões': { guardar: 'Ante o exposto\nDiante do exposto\nIsto posto\nPelo exposto\nJULGO\nDISPOSITIVO\nDEFIRO\nINDEFIRO\nACORDAM\ndou provimento\nnego provimento', guardarCtx: '2' },
+    '🔁 Embargos e peças repetidas': { checks: { 'rg-parecidas': true }, simParecidas: '0.85' },
+    '🏥 Previdenciário (INSS)': { vip: 'laudo pericial\nperícia médica\nCID\nDER\nDIB\nCNIS', capturar: 'DER\nDIB\nNB\ncarência\nqualidade de segurado\nincapacidade\ntempo de contribuição\nlaudo', capCtx: '500' },
+    '🗂 Backup de conversa (IA)': { minhas: 'Copy code\nCopiar código\nRegenerate\nGerar novamente\nIs this conversation helpful\nEssa conversa foi útil', checks: { 'rg-parecidas': true }, simParecidas: '0.95' },
+  };
+  const el = (id) => document.getElementById(id);
+  const estado = () => { const o = { checks: {}, nivel: (document.querySelector('input[name=nivel]:checked') || {}).value || '320' }; CAMPOS.forEach((c) => { if (el(c)) o[c] = el(c).value; }); document.querySelectorAll('#regras input[type=checkbox], #rg-parecidas').forEach((x) => { o.checks[x.id] = x.checked; }); return o; };
+  function usar(o, juntar) {
+    CAMPOS.forEach((c) => { if (o[c] == null || !el(c)) return; if (juntar && el(c).tagName === 'TEXTAREA' && el(c).value.trim()) { const ja = new Set(el(c).value.split('\n').map((x) => x.trim())); el(c).value = el(c).value.trim() + '\n' + String(o[c]).split('\n').filter((x) => x.trim() && !ja.has(x.trim())).join('\n'); el(c).value = el(c).value.trim(); } else el(c).value = o[c]; });
+    Object.entries(o.checks || {}).forEach(([k, v]) => { if (el(k)) el(k).checked = !!v; });
+    if (o.nivel && !juntar) { const r = document.querySelector('input[name=nivel][value="' + o.nivel + '"]'); if (r) r.checked = true; }
+    guardarAtual(); if (E.arqs && E.arqs.length) aplicar();
+  }
+  const perfis = () => Object.assign({}, PRONTOS, ls.get('perfis', {}));
+  function pintarPerfis(sel) { const p = perfis(); el('perfil').innerHTML = '<option value="">— escolha —</option>' + Object.keys(p).map((n) => '<option' + (n === sel ? ' selected' : '') + '>' + esc(n) + '</option>').join(''); }
+  let tg = null; const guardarAtual = () => { clearTimeout(tg); tg = setTimeout(() => ls.set('atual', estado()), 300); };
+  // ⭐ VIP: o que tiver essas palavras nunca sai
+  const norm = (x) => String(x).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  window.vipTem = (t) => { const v = String((el('vip') || {}).value || '').split('\n').map((x) => norm(x.trim())).filter(Boolean); if (!v.length) return false; const n = norm(t); return v.some((x) => n.includes(x)); };
+  // 🔁 parecidos (no documento todo): o 1º fica, os outros viram aviso
+  window.tirarParecidos = (paginas, saiu, contagem) => {
+    if (!el('rg-parecidas') || !el('rg-parecidas').checked) return;
+    const lim = +el('simParecidas').value || 0.85, idx = new Map(), guard = []; let n = 0;
+    paginas.forEach((pg) => {
+      const ps = pg.t.split(/\n\s*\n/);
+      pg.t = ps.map((par) => {
+        const w = norm(par).replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(Boolean); if (w.length < 25 || vipTem(par)) return par;
+        const sh = new Set(); for (let i = 0; i + 3 <= w.length; i++) sh.add(w[i] + ' ' + w[i + 1] + ' ' + w[i + 2]);
+        const amostra = [...sh].filter((_, i) => i % 4 === 0), cont = new Map();
+        amostra.forEach((s) => (idx.get(s) || []).forEach((id) => cont.set(id, (cont.get(id) || 0) + 1)));
+        for (const [id, c] of cont) { if (c < 2) continue; const o = guard[id]; let com = 0; sh.forEach((s) => { if (o.sh.has(s)) com++; }); if (com / (sh.size + o.sh.size - com) >= lim) { n++; if (saiu.length < 5000) saiu.push({ p: pg.p, r: '🔁 repetido', t: par.length > 300 ? par.slice(0, 300) + '…' : par }); return ((par.match(/^\[p\. [^\]]+\]\n/) || [''])[0]) + '[trecho repetido — igual ao da ' + o.p + ']'; } }
+        const id = guard.length; guard.push({ sh, p: pg.p }); amostra.forEach((s) => { if (!idx.has(s)) idx.set(s, []); idx.get(s).push(id); });
+        return par;
+      }).join('\n\n');
+    });
+    contagem.parecidas = n; const ne = el('n-parecidas'); if (ne) ne.textContent = n ? fmt(n) : '';
+  };
+  // 🎣 captura
+  window.capturar = (paginas) => {
+    const ts = String((el('capturar') || {}).value || '').split('\n').map((x) => x.trim()).filter(Boolean), out = [];
+    if (ts.length) {
+      const ctx = +el('capCtx').value || 500;
+      const res = ts.map((t) => { const m = /^\/(.+)\/([a-z]*)$/i.exec(t); try { return { t, re: m ? new RegExp(m[1], m[2].replace('g', '') + 'gi') : new RegExp(t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+'), 'gi') }; } catch (e) { return null; } }).filter(Boolean);
+      paginas.forEach((pg) => res.forEach((r) => { r.re.lastIndex = 0; let m; while ((m = r.re.exec(pg.t)) && out.length < 2000) { const ini = Math.max(0, pg.t.lastIndexOf('\n', m.index) + 1), fimMax = Math.min(pg.t.length, m.index + ctx); let fim = pg.t.indexOf('.', m.index + m[0].length); fim = fim < 0 || fim > fimMax ? fimMax : fim + 1; out.push({ p: pg.p, termo: r.t, t: pg.t.slice(Math.max(ini, m.index - 120), fim).trim() }); r.re.lastIndex = Math.max(r.re.lastIndex, fim); if (!m[0]) r.re.lastIndex++; } }));
+    }
+    E.capturados = out;
+    el('nCap').textContent = ts.length ? '(' + fmt(out.length) + ')' : '';
+    el('capLista').innerHTML = out.slice(0, 300).map((x) => '<div style="padding:4px 0;border-bottom:1px solid var(--linha)"><span class="dica">' + esc(x.p) + ' · ' + esc(x.termo) + '</span><br>' + esc(x.t) + '</div>').join('') + (out.length > 300 ? '<p class="dica">… e mais ' + fmt(out.length - 300) + '. Baixe o .txt.</p>' : '');
+  };
+  const textoCap = () => (E.capturados || []).map((x) => '[' + x.p + ' · ' + x.termo + ']\n' + x.t).join('\n\n');
+  // 🤖 IA monta as regras (só frases simples; você vê antes em "O que saiu")
+  async function montarComIA() {
+    const pedido = el('iaPedido').value.trim(), st = el('iaSt'); if (!pedido) { st.textContent = 'Escreva o que você quer.'; return; }
+    const amostra = (E.arqs || []).map((a) => a.paginas.slice(0, 12).join('\n')).join('\n').slice(0, 7000);
+    st.textContent = '⏳ A IA está montando as regras…';
+    const sistema = 'Você monta regras de limpeza de texto para um advogado. Responda SÓ com um JSON, sem explicação, no formato {"tirar":[],"vip":[],"guardar":[],"capturar":[],"explicacao":""}. ' +
+      'tirar = frases EXATAS que aparecem nas linhas de sujeira (cabeçalho, rodapé, certidão automática etc.), curtas, copiadas do exemplo. vip = palavras que NUNCA podem sair. guardar = só use se ele pedir para ficar SÓ com certos trechos. capturar = palavras cujos trechos ele quer puxar para uma lista. ' +
+      'Prefira frases simples (sem regex). Nunca ponha em "tirar" nomes de partes, datas soltas ou palavras comuns que apagariam conteúdo. explicacao = 1 ou 2 frases em português simples.';
+    try {
+      const r = await chamarIA(sistema, 'PEDIDO: ' + pedido + '\n\nEXEMPLO DO TEXTO (começo do arquivo):\n' + (amostra || '(nenhum arquivo aberto ainda)'));
+      const j = JSON.parse((r.match(/\{[\s\S]*\}/) || ['{}'])[0]);
+      const L = (a) => (Array.isArray(a) ? a : []).map((x) => String(x).trim()).filter((x) => x && x.length >= 3).join('\n');
+      usar({ minhas: L(j.tirar), vip: L(j.vip), guardar: L(j.guardar), capturar: L(j.capturar) }, true);
+      if (L(j.capturar)) el('detCap').open = true;
+      st.innerHTML = '✅ ' + esc(j.explicacao || 'Regras colocadas.') + '<br>Pôs: ' + [['tirar', j.tirar], ['VIP', j.vip], ['ficar só com', j.guardar], ['capturar', j.capturar]].filter(([, a]) => a && a.length).map(([n, a]) => a.length + ' para ' + n).join(', ') + '. Confira em <b>🗑 O que saiu</b> e salve como perfil se gostar.';
+    } catch (e) { st.textContent = '⚠ ' + (e.message || e) + ' — escolha e teste a IA no passo 4.'; }
+  }
+  document.addEventListener('click', (e) => {
+    const id = e.target && e.target.id; if (!id) return;
+    if (id === 'perfilUsar') { const n = el('perfil').value; if (!n) return; usar(perfis()[n]); el('perfilSt').textContent = '✅ Usando "' + n + '".'; }
+    if (id === 'perfilSalvar') { const n = prompt('Nome do perfil (ex.: Processo INSS do Leandro):', el('perfil').value || ''); if (!n) return; const p = ls.get('perfis', {}); p[n.trim()] = estado(); ls.set('perfis', p); pintarPerfis(n.trim()); el('perfilSt').textContent = '💾 Perfil "' + n.trim() + '" salvo neste aparelho.'; }
+    if (id === 'perfilApagar') { const n = el('perfil').value; const p = ls.get('perfis', {}); if (!n || !p[n]) { el('perfilSt').textContent = 'Só dá para apagar perfil que você salvou.'; return; } if (!confirm('Apagar o perfil "' + n + '"?')) return; delete p[n]; ls.set('perfis', p); pintarPerfis(); el('perfilSt').textContent = '🗑 Apagado.'; }
+    if (id === 'perfilExportar') { const n = el('perfil').value; const o = { app: 'limpador-sk', perfis: n ? { [n]: perfis()[n] } : ls.get('perfis', {}) }; if (!n) o.perfis['(atual)'] = estado(); baixar('regras-' + (n || 'todas').replace(/[^\w-]+/g, '_') + '.json', JSON.stringify(o, null, 2)); }
+    if (id === 'iaMontar') montarComIA();
+    if (id === 'capCopiar') copiar(textoCap(), el('perfilSt'));
+    if (id === 'capBaixar') baixar(nomeBase() + '-capturados.txt', textoCap());
+    if (id === 'capMandar') { const t = textoCap(); if (!t) return; try { const d = { texto: t, titulo: 'Trechos capturados' }; if (window.parent && window.parent !== window) window.parent.postMessage({ mjMandar: d }, '*'); else localStorage.setItem('juridico:mandar', JSON.stringify(d)); el('perfilSt').textContent = '➡ Mandado ao ⚡ Processar.'; } catch (er) {} }
+  });
+  el('perfilImportar').addEventListener('change', async (e) => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { const o = JSON.parse(await f.text()); const p = ls.get('perfis', {}); Object.assign(p, o.perfis || {}); ls.set('perfis', p); pintarPerfis(Object.keys(o.perfis || {})[0]); el('perfilSt').textContent = '⬆ ' + Object.keys(o.perfis || {}).length + ' perfil(is) importado(s).'; } catch (er) { el('perfilSt').textContent = '⚠ Arquivo inválido.'; } });
+  document.addEventListener('input', (e) => { if (e.target && CAMPOS.includes(e.target.id)) { guardarAtual(); } });
+  document.addEventListener('change', (e) => { if (e.target && (e.target.type === 'checkbox' || e.target.name === 'nivel' || CAMPOS.includes(e.target.id))) { guardarAtual(); if (['rg-parecidas', 'simParecidas', 'capCtx'].includes(e.target.id) && E.arqs && E.arqs.length) aplicar(); } });
+  let ti = null; document.addEventListener('input', (e) => { if (e.target && ['vip', 'capturar'].includes(e.target.id)) { clearTimeout(ti); ti = setTimeout(() => { if (E.arqs && E.arqs.length) aplicar(); }, 400); } });
+  pintarPerfis(); const at = ls.get('atual', null); if (at) { CAMPOS.forEach((c) => { if (at[c] != null && el(c)) el(c).value = at[c]; }); if (at.nivel) { const r = document.querySelector('input[name=nivel][value="' + at.nivel + '"]'); if (r) r.checked = true; } window.__checksSalvos = at.checks || {}; }
+})();
+</script>

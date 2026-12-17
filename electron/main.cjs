@@ -78,6 +78,33 @@ function servirApp() {
           } catch (e) { res.writeHead(502, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ erro: String(e.message || e) })); }
         }); return;
       }
+      // 🌐 10/12 /proxy/pagina?url=… = o PC busca a página para o Extrator, igual ao APK (sem a trava do navegador, sem ponte pública).
+      if (u === '/proxy/pagina' && (req.method === 'GET' || req.method === 'HEAD')) {
+        (async () => {
+          try {
+            const d = new URL(String(new URL(req.url, 'http://x').searchParams.get('url') || ''));
+            if (!/^https?:$/.test(d.protocol) || /^(127\.|10\.|192\.168\.|localhost$|0\.)/.test(d.hostname)) { res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('endereço não permitido'); }
+            const r = await fetch(d, { headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36', Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8', 'Accept-Language': 'pt-BR,pt;q=0.9' }, redirect: 'follow', signal: AbortSignal.timeout(25000) });
+            const b = Buffer.from(await r.arrayBuffer()); if (b.length > 15 * 1024 * 1024) { res.writeHead(413); return res.end('página grande demais'); }
+            res.writeHead(r.status, { 'Content-Type': r.headers.get('content-type') || 'text/html; charset=utf-8', 'X-Url-Final': encodeURI(r.url || String(d)) }); res.end(b);
+          } catch (e) { res.writeHead(502, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end('Não consegui abrir: ' + String(e.message || e)); }
+        })(); return;
+      }
+      // ⚖️ 10/12 /proxy/pdpj = consultas do PDPJ/CNJ com o token (igual ao servidor da Replit): o PC está no Brasil e não tem bloqueio do navegador.
+      // Só vai para os endereços do PDPJ/CNJ. O token vem do app a cada pedido e NÃO é guardado nem anotado.
+      if (u === '/proxy/pdpj' && req.method === 'POST') {
+        const partes = []; req.on('data', (c) => partes.push(c)); req.on('end', async () => {
+          try {
+            const { url, cabecalhos } = JSON.parse(Buffer.concat(partes).toString('utf8') || '{}');
+            const d = new URL(String(url || ''));
+            const ok = ['gateway.stg.cloud.pje.jus.br', 'gateway.cloud.pje.jus.br', 'domicilio-eletronico.pdpj.jus.br', 'comunicaapi.pje.jus.br', 'hcomunicaapi.cnj.jus.br', 'api-publica.datajud.cnj.jus.br'];
+            if (d.protocol !== 'https:' || !ok.includes(d.hostname)) { res.writeHead(400, { 'Content-Type': 'application/json' }); return res.end('{"erro":"endereço não permitido"}'); }
+            const h = {}; for (const [k, v] of Object.entries(cabecalhos || {})) if (/^(authorization|on-behalf-of|accept)$/i.test(k)) h[k] = String(v);
+            const r = await fetch(d, { headers: h, signal: AbortSignal.timeout(30000) });
+            res.writeHead(r.status, { 'Content-Type': r.headers.get('content-type') || 'application/json; charset=utf-8' }); res.end(Buffer.from(await r.arrayBuffer()));
+          } catch (e) { res.writeHead(502, { 'Content-Type': 'application/json; charset=utf-8' }); res.end(JSON.stringify({ erro: 'Não consegui falar com o PDPJ: ' + String(e.message || e) })); }
+        }); return;
+      }
       // 🔌 /proxy/ia = ponte para IAs que o navegador bloqueia (CORS): Monica, DeepSeek, OpenAI, Mistral, Perplexity…
       // O app manda o endereço em "x-destino"; a chave vai junto (Authorization) e NÃO é guardada nem anotada.
       if (u === '/proxy/ia') {
@@ -300,8 +327,13 @@ function abrirJanela() {
   const origem = ORIGEM;
   nativeTheme.themeSource = 'dark'; // barra de título escura, igual ao app
   const g = lerJanela();
+  // 10/12: a janela nunca fica maior que a tela (notebook 1366x768 cortava o chat embaixo)
+  const area = screen.getDisplayMatching({ x: g.x || 0, y: g.y || 0, width: g.width || 100, height: g.height || 100 }).workArea;
+  const W = Math.min(g.width || 1360, area.width), H = Math.min(g.height || 900, area.height);
+  let X = g.x, Y = g.y; if (X == null || X < area.x || X + W > area.x + area.width) X = area.x + Math.round((area.width - W) / 2); if (Y == null || Y < area.y || Y + H > area.y + area.height) Y = area.y + Math.round((area.height - H) / 2);
+  if (!g.width) g.max = true;
   janela = new BrowserWindow({
-    width: g.width || 1360, height: g.height || 900, x: g.x, y: g.y, minWidth: 360, minHeight: 500,
+    width: W, height: H, x: X, y: Y, minWidth: 360, minHeight: 500,
     title: NOME_APP, autoHideMenuBar: true, backgroundColor: '#0f1420', show: false,
     webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, spellcheck: true, additionalArguments: ['--minisk-codigo=' + CODIGO, '--minisk-pasta=' + CASA, '--minisk-portas=' + PORTA_APP + ',' + PORTA_TERMINAL + ',' + PORTA_PONTE] },
   });

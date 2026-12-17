@@ -35,7 +35,43 @@
       '<style>*{box-sizing:border-box}body{margin:0;font-family:sans-serif}' + s.css + '</style></head><body><div id="root"></div><script type="text/babel" data-presets="react,typescript" data-filename="App.tsx">const { useState, useEffect, useRef, useCallback, useMemo, useContext, createContext, Fragment } = React;\n' +
       preJSX(s.jsx).replace(/<\/script>/gi, '<\\/script>') + '\ntry { ReactDOM.createRoot(document.getElementById("root")).render(<App />); } catch (e) { document.getElementById("root").innerHTML = "<pre style=\\"color:red;padding:16px;white-space:pre-wrap\\">Erro ao montar: " + e.message + "\\n\\nPrecisa ter um componente chamado App.</pre>"; }<\/script></body></html>';
   }
-  function documento(s) { return s.mode === 'react' ? docReact(s) : docHTML(s); }
+  // 📑 15/12: Markdown virado página (igual ao Mini SK), com ⌨️ em cada bloco de comando
+  function mdHtml(md) {
+    const blocos = []; let t = String(md || '').replace(/\r/g, '').replace(/```([\w+-]*)[^\n]*\n([\s\S]*?)```/g, (m, l, c) => { blocos.push([l, c.replace(/\n$/, '')]); return '\u0000' + (blocos.length - 1) + '\u0000'; });
+    const inl = (x) => ESC(x).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<i>$2</i>').replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+    const out = []; let lista = null, tab = [];
+    const fechar = () => { if (lista) { out.push('</' + lista + '>'); lista = null; } if (tab.length) { out.push('<table>' + tab.map((r, i) => '<tr>' + r.map((c) => (i ? '<td>' : '<th>') + inl(c.trim()) + (i ? '</td>' : '</th>')).join('') + '</tr>').join('') + '</table>'); tab = []; } };
+    for (const l of t.split('\n')) {
+      let m;
+      if ((m = /^\u0000(\d+)\u0000$/.exec(l.trim()))) { fechar(); const [lg, c] = blocos[+m[1]]; const term = /^(bash|sh|shell|zsh|console|termux|cmd|bat|powershell|ps1|python|py)$/i.test(lg) || (!lg && /^\s*(pkg|pip|npm|cd|ls|python|node|git|curl|apt)\b/m.test(c)); out.push('<div class="bloco"><div class="bl-topo"><span>' + ESC(lg || 'código') + '</span><button onclick="navigator.clipboard&&navigator.clipboard.writeText(this.closest(\'.bloco\').querySelector(\'pre\').textContent)">📋</button>' + (term ? '<button onclick="parent.postMessage({pgTerminal:this.closest(\'.bloco\').querySelector(\'pre\').textContent,tipo:' + ESC(JSON.stringify(/^py/i.test(lg) ? 'py' : /^(bat|cmd)$/i.test(lg) ? 'bat' : /^(powershell|ps1)$/i.test(lg) ? 'ps1' : 'sh')) + '},\'*\')">⌨️ Terminal</button>' : '') + '</div><pre>' + ESC(c) + '</pre></div>'); continue; }
+      if (/^\s*\|.*\|\s*$/.test(l)) { if (/^[\s|:-]+$/.test(l) && /-{3,}/.test(l)) continue; tab.push(l.trim().replace(/^\||\|$/g, '').split('|')); continue; }
+      if ((m = /^(#{1,6})\s+(.*)$/.exec(l))) { fechar(); out.push('<h' + m[1].length + '>' + inl(m[2]) + '</h' + m[1].length + '>'); continue; }
+      if ((m = /^\s*[-*+]\s+(.*)$/.exec(l))) { if (lista !== 'ul') { fechar(); out.push('<ul>'); lista = 'ul'; } out.push('<li>' + inl(m[1].replace(/^\[ \]\s*/, '☐ ').replace(/^\[x\]\s*/i, '☑ ')) + '</li>'); continue; }
+      if ((m = /^\s*\d+[.)]\s+(.*)$/.exec(l))) { if (lista !== 'ol') { fechar(); out.push('<ol>'); lista = 'ol'; } out.push('<li>' + inl(m[1]) + '</li>'); continue; }
+      if ((m = /^>\s?(.*)$/.exec(l))) { fechar(); out.push('<blockquote>' + inl(m[1]) + '</blockquote>'); continue; }
+      if (/^\s*(---|\*\*\*)\s*$/.test(l)) { fechar(); out.push('<hr>'); continue; }
+      if (!l.trim()) { fechar(); continue; }
+      fechar(); out.push('<p>' + inl(l) + '</p>');
+    }
+    fechar();
+    return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{overscroll-behavior:none}body{font:16px/1.6 system-ui,sans-serif;max-width:820px;margin:0 auto;padding:16px;color:#1f2328;background:#fff;overflow-wrap:anywhere}@media (prefers-color-scheme:dark){body{color:#e6edf3;background:#0d1117}.bloco{border-color:#30363d!important}pre,.bl-topo{background:#161b22!important}code{background:#161b22!important}th,td{border-color:#30363d!important}}h1,h2{border-bottom:1px solid #d0d7de;padding-bottom:4px}code{background:#f6f8fa;padding:1px 5px;border-radius:5px}.bloco{border:1px solid #d0d7de;border-radius:8px;margin:10px 0;overflow:hidden}.bl-topo{display:flex;gap:6px;align-items:center;background:#f6f8fa;padding:4px 8px;font-size:12px}.bl-topo span{flex:1;opacity:.7}.bl-topo button{font-size:13px;padding:4px 8px;border-radius:6px;border:1px solid #8885;background:transparent;color:inherit}pre{margin:0;padding:10px;background:#f6f8fa;overflow:auto;font-size:13px}table{border-collapse:collapse;margin:8px 0}th,td{border:1px solid #d0d7de;padding:4px 8px}blockquote{border-left:4px solid #8886;margin:6px 0;padding:2px 12px;opacity:.85}</style></head><body>' + out.join('\n') + '</body></html>';
+  }
+  // ⚛ TSX/JSX: usa o mesmo motor do AI Studio (entende TypeScript, import de pacotes e de outros arquivos)
+  async function docReactViva(s) {
+    if (!window.AIS_previaViva) return docReact(s);
+    const te = new TextEncoder();
+    const main = 'import React from "react";\nimport { createRoot } from "react-dom/client";\nimport * as M from "./App.tsx";\n' +
+      'const App = M.default || M.App || Object.values(M).find((v) => typeof v === "function");\n' +
+      'if (!App) throw new Error("Não achei o componente (export default ou function App).");\ncreateRoot(document.getElementById("root")).render(React.createElement(App));\n';
+    const temImport = /^\s*import\s/m.test(s.jsx);
+    const app = temImport ? s.jsx : 'import React, { useState, useEffect, useRef, useCallback, useMemo, useContext, createContext, Fragment } from "react";\n' + s.jsx + (/export\s+default/.test(s.jsx) ? '' : '\nexport default (typeof App !== "undefined" ? App : undefined);');
+    const arqs = [
+      { p: 'index.html', u8: te.encode('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box}body{margin:0;font-family:sans-serif}' + (s.css || '') + '</style></head><body><div id="root"></div><script type="module" src="./main.tsx"></script></body></html>') },
+      { p: 'main.tsx', u8: te.encode(main) }, { p: 'App.tsx', u8: te.encode(app) }
+    ];
+    try { const r = await window.AIS_previaViva(arqs, 'index.html'); return r.html; } catch (e) { return docReact(s); }
+  }
+  function documento(s) { return s.mode === 'md' ? mdHtml(s.md) : s.mode === 'react' ? docReact(s) : docHTML(s); }
   // .zip → junta index.html + css + js do próprio zip num documento só
   async function doZip(f) {
     if (!window.JSZip) throw new Error('falta a peça de zip');
@@ -51,13 +87,13 @@
   }
   function abrir(o) {
     o = o || {}; const A = o.armazem; const CH = 'pg-replit:' + (o.chave || 'app');
-    let s = { mode: 'html', html: EXEMPLO, css: '', js: '', jsx: EX_REACT, python: EX_PY, titulo: 'Sem título', id: null };
+    let s = { mode: 'html', html: EXEMPLO, css: '', js: '', jsx: EX_REACT, python: EX_PY, md: '# Título\n\nEscreva em **markdown**.\n\n```bash\nls\n```', titulo: 'Sem título', id: null };
     try { const g = JSON.parse(localStorage.getItem(CH) || 'null'); if (g) s = Object.assign(s, g); } catch (e) {}
     if (o.item) s = Object.assign(s, o.item);
     let aba = s.mode === 'react' ? 'jsx' : s.mode === 'python' ? 'python' : 'html', auto = true, verCodigo = true, timer = null, escuro = localStorage.getItem('pg-replit:escuro') === '1';
     const w = document.createElement('div'); w.className = 'pgr' + (escuro ? ' pgr-escuro' : ''); w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', 'Playground');
-    w.innerHTML = '<style>' + CSS + '</style><div class="pgr-topo"><span class="pgr-logo">&lt;/&gt;</span><div class="pgr-modos" role="tablist"><button data-modo="html">🌐 HTML</button><button data-modo="react">⚛ React</button><button data-modo="python">🐍 Python</button></div><input class="pgr-tit" aria-label="Nome do código"></div>' +
-      '<div class="pgr-barra"><button class="pgr-b pgr-vc" data-a="codigo" title="Ver o código">&lt;/&gt;</button><button class="pgr-b pgr-vc" data-a="ver" title="Ver o resultado">👁</button><button class="pgr-b pgr-auto" data-a="auto" title="Resultado ao vivo">👁 Auto</button><button class="pgr-b" data-a="rodar" title="Executar">▶</button><span class="pgr-sep"></span>' +
+    w.innerHTML = '<style>' + CSS + '</style><div class="pgr-topo"><span class="pgr-logo">&lt;/&gt;</span><div class="pgr-modos" role="tablist"><button data-modo="html">🌐 HTML</button><button data-modo="react">⚛ React</button><button data-modo="python">🐍 Python</button><button data-modo="md">📑 MD</button></div><input class="pgr-tit" aria-label="Nome do código"></div>' +
+      '<div class="pgr-barra"><button class="pgr-b pgr-vc" data-a="codigo" title="Ver o código">&lt;/&gt;</button><button class="pgr-b pgr-vc" data-a="ver" title="Ver o resultado">👁</button><button class="pgr-b pgr-auto" data-a="auto" title="Resultado ao vivo">👁 Auto</button><button class="pgr-b" data-a="rodar" title="Executar">▶</button><button class="pgr-b" data-a="terminal" title="Mandar para o terminal (PC ou Termux)">⌨️</button><span class="pgr-sep"></span>' +
       '<button class="pgr-b" data-a="importar" title="Importar arquivo ou .zip">⬆</button><button class="pgr-b" data-a="cheia" title="Tela cheia">⛶</button><button class="pgr-b" data-a="copiar" title="Copiar">📋</button><button class="pgr-b" data-a="baixar" title="Baixar">⤓</button><button class="pgr-b" data-a="salvar" title="Salvar em Meus códigos (vai para a nuvem)">💾</button><button class="pgr-b" data-a="abrir" title="Abrir um salvo">📂</button><span class="pgr-sep"></span><button class="pgr-b" data-a="exemplo" title="Voltar ao exemplo">↺</button><button class="pgr-b" data-a="limpar" title="Limpar">🗑</button>' +
       (o.mandarProChat ? '<button class="pgr-b" data-a="chat" title="Mandar este código para a IA">↩ Chat</button>' : '') + '<button class="pgr-b" data-a="tema" title="Claro/escuro">🌙</button><button class="pgr-b pgr-fechar" data-a="fechar" title="Fechar" aria-label="Fechar">✕</button></div>' +
       '<div class="pgr-corpo"><section class="pgr-ed"><div class="pgr-abas"></div><div class="pgr-info"></div><div class="pgr-area"><pre class="pgr-num" aria-hidden="true"></pre><textarea class="pgr-txt" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea></div></section>' +
@@ -68,7 +104,7 @@
     const aviso = (t) => { const d = document.createElement('div'); d.className = 'pgr-aviso'; d.textContent = t; w.appendChild(d); setTimeout(() => d.remove(), 3500); };
     const guardarLocal = () => { try { const c = JSON.stringify(s); if (c.length < 3e6) localStorage.setItem(CH, c); } catch (e) {} };
     function abas() {
-      const l = s.mode === 'python' ? [['python', '🐍 Python']] : s.mode === 'react' ? [['jsx', '⚛ JSX'], ['css', '🎨 CSS']] : completo(s.html) ? [['html', '📄 HTML']] : [['html', '📄 HTML'], ['css', '🎨 CSS'], ['js', '{ } JS']];
+      const l = s.mode === 'md' ? [['md', '📑 Markdown']] : s.mode === 'python' ? [['python', '🐍 Python']] : s.mode === 'react' ? [['jsx', '⚛ JSX'], ['css', '🎨 CSS']] : completo(s.html) ? [['html', '📄 HTML']] : [['html', '📄 HTML'], ['css', '🎨 CSS'], ['js', '{ } JS']];
       if (!l.some((x) => x[0] === aba)) aba = l[0][0];
       $('.pgr-abas').innerHTML = l.map((x) => '<button data-aba="' + x[0] + '"' + (x[0] === aba ? ' aria-selected="true"' : '') + '>' + x[1] + '</button>').join('');
       w.querySelectorAll('[data-modo]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.modo === s.mode)));
@@ -79,7 +115,20 @@
     }
     function info() { const linhas = (s[aba] || '').split('\n').length; $('.pgr-info').innerHTML = (s.mode === 'html' && completo(s.html) ? '<b>Documento completo</b> · ' : '') + linhas + ' linhas' + (s.id ? ' · 💾 salvo' : ''); }
     function numeros() { const n = (txt.value.match(/\n/g) || []).length + 1; if (n > 20000) { num.textContent = ''; return; } let t = ''; for (let i = 1; i <= n; i++) t += i + '\n'; num.textContent = t; num.scrollTop = txt.scrollTop; }
-    function mostrar() { if (s.mode === 'python') return; q.srcdoc = documento(s); }
+    let vez = 0;
+    function mostrar() { if (s.mode === 'python') return; if (s.mode === 'react' && window.AIS_previaViva) { const v = ++vez; docReactViva(s).then((h) => { if (v === vez) q.srcdoc = h; }); return; } q.srcdoc = documento(s); }
+    // ⌨️ manda para o ⌨️ Terminal do computador do jurídico (⚡ Processar); no celular, Python roda aqui
+    function terminal(codigo, tipo) {
+      if (!codigo || !codigo.trim()) return aviso('Nada para mandar.');
+      const J = window.J;
+      if (J && J.terminalPC && J.terminalPC.disponivel) { guardarLocal(); w.remove(); J.terminalPC.abrir(); return J.terminalPC.rodarCodigo(codigo, tipo || 'py', 'playground'); }
+      if ((tipo || 'py') === 'py' && s.mode === 'python') return rodarPython();
+      if (J && J.ferramentas) { guardarLocal(); w.remove(); J.ferramentas.abrir('aistudio'); setTimeout(() => { const f = [...document.querySelectorAll('iframe')].find((x) => /ai-studio/.test(x.dataset.arq || x.src || '')); try { f && f.contentWindow.postMessage({ aisRodar: { codigo, tipo: tipo || 'py', nome: 'playground' } }, '*'); } catch (e) {} }, 1800); return; }
+      try { navigator.clipboard.writeText(codigo); } catch (e) {} aviso('📋 Copiei.');
+    }
+
+    const ouveTerm = (e) => { if (e.source === q.contentWindow && e.data && typeof e.data.pgTerminal === 'string') terminal(e.data.pgTerminal, e.data.tipo); };
+    window.addEventListener('message', ouveTerm);
     async function rodarPython() {
       saida.textContent = '⟳ Executando… (a 1ª vez baixa o Python, uns 10 MB)';
       try {
@@ -93,19 +142,21 @@
     function pegarSalvo(it) {
       const pg = it.pg || {}; const cod = it.codigo || '';
       const lang = String(it.lang || it.tipo || '').toLowerCase();
-      const m = pg.mode || (/^(py|python)$/.test(lang) ? 'python' : /^(tsx|jsx|react)$/.test(lang) ? 'react' : detectar(cod) || 'html');
-      s = Object.assign(s, { mode: m, html: m === 'html' ? (pg.html != null ? pg.html : cod) : s.html, css: pg.css || '', js: pg.js || '', jsx: m === 'react' ? (pg.jsx || cod) : s.jsx, python: m === 'python' ? (pg.python || cod) : s.python, titulo: it.nome || it.titulo || 'Sem título', id: it.id });
-      aba = m === 'react' ? 'jsx' : m === 'python' ? 'python' : 'html'; $('.pgr-tit').value = s.titulo; abas(); mostrar(); guardarLocal();
+      const m = pg.mode || (/^(md|markdown)$/.test(lang) || /\.md$/i.test(it.nome || '') ? 'md' : /^(py|python)$/.test(lang) ? 'python' : /^(tsx|jsx|react)$/.test(lang) ? 'react' : detectar(cod) || 'html');
+      s = Object.assign(s, { mode: m, html: m === 'html' ? (pg.html != null ? pg.html : cod) : s.html, css: pg.css || '', js: pg.js || '', jsx: m === 'react' ? (pg.jsx || cod) : s.jsx, python: m === 'python' ? (pg.python || cod) : s.python, md: m === 'md' ? (pg.md || cod) : s.md, titulo: it.nome || it.titulo || 'Sem título', id: it.id });
+      aba = m === 'md' ? 'md' : m === 'react' ? 'jsx' : m === 'python' ? 'python' : 'html'; $('.pgr-tit').value = s.titulo; abas(); mostrar(); guardarLocal();
     }
     function carregarTexto(nome, cod) {
       const ext = (nome.split('.').pop() || '').toLowerCase(); const titulo = nome.replace(/\.[^.]+$/, '') || 'Importado';
       if (ext === 'py') s = Object.assign(s, { mode: 'python', python: cod });
+      else if (ext === 'md' || ext === 'markdown') s = Object.assign(s, { mode: 'md', md: cod });
+      else if (ext === 'sh' || ext === 'bat' || ext === 'ps1') s = Object.assign(s, { mode: 'md', md: '# ' + nome + '\n\n```' + ext + '\n' + cod + '\n```' });
       else if (ext === 'jsx' || ext === 'tsx') s = Object.assign(s, { mode: 'react', jsx: cod });
       else if (ext === 'css') s = Object.assign(s, { mode: 'html', css: cod });
       else if ((ext === 'js' || ext === 'mjs') && !completo(cod)) { const d = detectar(cod); s = Object.assign(s, d === 'react' ? { mode: 'react', jsx: cod } : { mode: 'html', js: cod }); }
       else if (completo(cod)) s = Object.assign(s, { mode: 'html', html: limparDoc(cod), css: '', js: '' });
       else s = Object.assign(s, { mode: 'html', html: cod });
-      s.titulo = titulo; s.id = null; $('.pgr-tit').value = titulo; aba = s.mode === 'react' ? 'jsx' : s.mode === 'python' ? 'python' : (ext === 'css' ? 'css' : ext === 'js' ? 'js' : 'html'); abas(); mostrar(); guardarLocal();
+      s.titulo = titulo; s.id = null; $('.pgr-tit').value = titulo; aba = s.mode === 'md' ? 'md' : s.mode === 'react' ? 'jsx' : s.mode === 'python' ? 'python' : (ext === 'css' ? 'css' : ext === 'js' ? 'js' : 'html'); abas(); mostrar(); guardarLocal();
       aviso('⬆ "' + nome + '" carregado (' + Math.round(cod.length / 1024) + ' KB).');
     }
     async function importar(f) {
@@ -131,16 +182,18 @@
     function paraGuardar() {
       const nome = ($('.pgr-tit').value || '').trim() || 'Sem título';
       if (s.mode === 'python') return { nome, lang: 'python', codigo: s.python, pg: { mode: 'python' } };
+      if (s.mode === 'md') return { nome, lang: 'md', codigo: s.md, pg: { mode: 'md', md: s.md } };
       if (s.mode === 'react') return { nome, lang: 'tsx', codigo: s.jsx, pg: { mode: 'react', jsx: s.jsx, css: s.css } };
       const cod = completo(s.html) || (!s.css && !s.js) ? s.html : docHTML(s).replace(ERROS, '');
       return { nome, lang: 'html', codigo: cod, pg: { mode: 'html', html: s.html, css: s.css, js: s.js } };
     }
     w.addEventListener('click', async (e) => {
-      const m = e.target.closest('[data-modo]'); if (m) { s.mode = m.dataset.modo; aba = s.mode === 'react' ? 'jsx' : s.mode === 'python' ? 'python' : 'html'; abas(); mostrar(); guardarLocal(); return; }
+      const m = e.target.closest('[data-modo]'); if (m) { s.mode = m.dataset.modo; aba = s.mode === 'md' ? 'md' : s.mode === 'react' ? 'jsx' : s.mode === 'python' ? 'python' : 'html'; abas(); mostrar(); guardarLocal(); return; }
       const ab = e.target.closest('[data-aba]'); if (ab) { aba = ab.dataset.aba; abas(); return; }
       const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a;
       try {
-        if (a === 'fechar') { guardarLocal(); w.remove(); document.removeEventListener('keydown', tecla); }
+        if (a === 'fechar') { guardarLocal(); w.remove(); document.removeEventListener('keydown', tecla); window.removeEventListener('message', ouveTerm); }
+        if (a === 'terminal') { if (s.mode === 'python') terminal(s.python, 'py'); else if (s.mode === 'md') { const bl = [...String(s.md).matchAll(/```([\w+-]*)[^\n]*\n([\s\S]*?)```/g)]; if (!bl.length) return aviso('Este markdown não tem bloco de comando (```bash … ```).'); const b0 = bl.find((x) => /^(bash|sh|shell|termux|cmd|bat|powershell|ps1|python|py)$/i.test(x[1])) || bl[0]; terminal(b0[2], /^py/i.test(b0[1]) ? 'py' : /^(bat|cmd)$/i.test(b0[1]) ? 'bat' : 'sh'); } else aviso('⌨️ Funciona em 🐍 Python e em 📑 Markdown (nos blocos de comando). Em HTML/React use ▶.'); }
         if (a === 'codigo') { verCodigo = true; w.classList.remove('pgr-so-res'); }
         if (a === 'ver') { verCodigo = false; w.classList.add('pgr-so-res'); mostrar(); }
         if (a === 'auto') { auto = !auto; abas(); if (auto) mostrar(); }
@@ -193,5 +246,5 @@
     '.pgr-aviso{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1c1c1a;color:#fff;padding:10px 16px;border-radius:12px;z-index:9700;max-width:90vw}' +
     '.pgr-modal{position:fixed;inset:0;background:#0007;z-index:9650;display:flex;align-items:center;justify-content:center;padding:16px}.pgr-caixa{background:var(--pa);color:inherit;border-radius:14px;padding:14px;width:min(560px,100%);max-height:85vh;display:flex;flex-direction:column;gap:8px}' +
     '.pgr-lista{overflow:auto;display:flex;flex-direction:column;gap:4px}.pgr-lista button{text-align:left;background:none;border:1px solid var(--li);color:inherit;font:inherit;padding:10px;border-radius:10px;cursor:pointer;word-break:break-all}.pgr-busca{padding:8px;border-radius:8px;border:1px solid var(--li);font:inherit}';
-  window.PlaygroundReplit = { abrir, documento, detectar };
+  window.PlaygroundReplit = { abrir, documento, detectar, mdHtml, reactHtml: (jsx, css) => docReactViva({ jsx, css: css || '' }) };
 })();

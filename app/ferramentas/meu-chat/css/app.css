@@ -197,3 +197,12 @@ body.mesa-cheia .mesa-abas { overflow-x:auto; }
   .linha-in .ic:not(.grande) { width:34px; height:40px; font-size:1.1rem; }
   .linha-in .ic.grande { width:44px; height:44px; }
 }
+/* 10/12-G: no CELULAR a mesa NUNCA vira duas colunas (era 440+420 px = o dobro da tela e tudo esticava para os lados).
+   Ela só fica do lado em tela grande; no celular abre por cima, só ela (botão 🧰). */
+@media (max-width: 999px) {
+  body.com-mesa { display: block; height: auto; }
+  body.com-mesa #mesa { display: none; }
+  body.com-mesa.mesa-cheia #mesa { display: flex; }
+  body.com-mesa #app { border-right: 0; }
+}
+html { overflow-x: hidden; } body { overflow-x: clip; max-width: 100%; }

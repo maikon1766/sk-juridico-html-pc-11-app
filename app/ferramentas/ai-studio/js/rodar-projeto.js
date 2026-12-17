@@ -11,7 +11,10 @@
   const pausa = (ms) => new Promise((r) => setTimeout(r, ms));
   const PC = () => !!(window.miniskPC && window.miniskPC.portas && window.miniskPC.portas.ponte);
   const termuxLigado = () => !PC() && window.PC_EXTRAS && PC_EXTRAS._ligado && PC_EXTRAS._ligado();
-  const PULAR = /(^|\/)(node_modules|\.git|\.cache|__MACOSX)\//;
+  const PULAR = /(^|\/)(node_modules|\.git|\.cache|\.pythonlibs|\.upm|__pycache__|\.npm|\.venv|venv|site-packages|\.gradle|\.next|\.expo|__MACOSX|coverage|dist\/assets)(\/|$)/;
+  const _pausa = () => new Promise((r) => setTimeout(r, 0));
+  const _aviso = (n) => { try { MODULE_UI.toast('📦 Lendo… ' + n + ' arquivos (pulando o lixo)', 'info'); } catch (e) {} };
+  const _grande = (f) => { if (f && f.size > 400e6) throw new Error('Esse .zip tem ' + (f.size / 1e9).toFixed(1) + ' GB — grande demais para o navegador. Passe antes pela receita 🗂 Raio-X da pasta (no PC): ela tira o lixo e faz um .zip pequeno.'); };
   const MIME = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', svg: 'image/svg+xml', ico: 'image/x-icon', woff: 'font/woff', woff2: 'font/woff2', ttf: 'font/ttf', mp3: 'audio/mpeg', wav: 'audio/wav' };
   const nomeProj = (n) => String(n || 'projeto').replace(/\.zip$/i, '').replace(/[^\w.\- ]+/g, '_').replace(/^\.+/, '').slice(0, 60) || 'projeto';
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -25,10 +28,10 @@
     if (files.length === 1 && /\.zip$/i.test(files[0].name)) {
       if (!window.JSZip) throw new Error('o leitor de zip ainda não carregou — tente de novo em 2 segundos');
       nome = files[0].name;
-      const z = await JSZip.loadAsync(files[0]);
-      for (const e of Object.values(z.files)) if (!e.dir && !PULAR.test(e.name)) arq.push({ p: e.name, u8: await e.async('uint8array') });
+      _grande(files[0]); const z = await JSZip.loadAsync(files[0]); let _n = 0;
+      for (const e of Object.values(z.files)) { if (e.dir || PULAR.test(e.name) || (e._data && e._data.uncompressedSize > 30e6)) continue; arq.push({ p: e.name, u8: await e.async('uint8array') }); if (++_n % 400 === 0) { _aviso(_n); await _pausa(); } }
     } else {
-      for (const f of files) { const p = f.webkitRelativePath || f.name; if (!PULAR.test(p)) arq.push({ p, u8: new Uint8Array(await f.arrayBuffer()) }); }
+      let _n = 0, _fora = 0; for (const f of files) { const p = f.webkitRelativePath || f.name; if (PULAR.test(p) || f.size > 30e6) { _fora++; continue; } arq.push({ p, u8: new Uint8Array(await f.arrayBuffer()) }); if (++_n % 400 === 0) { _aviso(_n); await _pausa(); } } if (_fora) try { MODULE_UI.toast('🧹 Pulei ' + _fora + ' arquivo(s) de lixo/grandes (node_modules, .cache, .pythonlibs…)', 'info'); } catch (e) {}
       const r = files[0].webkitRelativePath; nome = r ? r.split('/')[0] : (files.find((f) => /index\.html?$/i.test(f.name)) ? 'meu-projeto' : files[0].name.replace(/\.\w+$/, ''));
     }
     // tira a pasta de fora quando todos estão dentro dela
@@ -128,12 +131,14 @@
       (cacaBug() ? '<div class="rpL"><button class="f" data-rp="cb">📁 Usar o projeto do Caça-Bug: ' + esc(cacaBug().projeto.ativo.nome) + '</button></div><p class="p">…ou outro:</p>' : '') +
       '<div id="rpSolta">📥 Solte aqui, ou escolha:<div class="rpL"><label>📦 Zip ou arquivos<input type="file" id="rpArq" multiple accept=".zip,.html,.htm,.css,.js,.mjs,.json,.svg,.png,.jpg,.jpeg,.webp,.ico,.woff,.woff2,.ttf" hidden></label><label>📁 Uma pasta<input type="file" id="rpPasta" webkitdirectory multiple hidden></label></div></div>' +
       '<div id="rpInfo"></div>' +
-      '<div class="rpL"><button class="f" data-rp="servir" disabled>▶ Servir ' + (ondeServir || '(precisa do PC ou do Termux)') + '</button><button data-rp="ver" disabled>👁 Abrir aqui</button></div>' +
-      '<div class="rpL"><button data-rp="baixar" disabled>🧩 Baixar HTML único</button><button data-rp="copiar" disabled>📋 Copiar o HTML</button><button data-rp="ia" disabled>➤ Mandar para a IA</button></div>' +
+      '<div class="rpL"><button class="f" data-rp="servir" disabled>▶ Servir ' + (ondeServir || '(precisa do PC ou do Termux)') + '</button><button data-rp="ver" disabled>👁 Abrir aqui</button><button data-rp="limpar" disabled>🧽 Limpar e pôr em ordem</button></div>' +
+      '<div class="rpL"><button data-rp="baixar" disabled>🧩 Baixar HTML único</button><button data-rp="copiar" disabled>📋 Copiar o HTML</button><button data-rp="ia" disabled>➤ Mandar para a IA</button><button data-rp="receita" disabled>📜 Rodar uma receita neste projeto</button></div>' +
       '<div id="rpEstado"></div><div class="rpL"><button data-rp="fechar">Fechar</button></div></div>';
     document.body.appendChild(f);
     const caixa = f.querySelector('#rpSolta');
+    let originais = [];
     const carregar = async (files) => {
+      originais = [...files];
       try {
         estado('Lendo…'); P = await ler(files); if (!P) return estado('');
         mostrarInfo();
@@ -143,7 +148,7 @@
       {
         const tam = P.arquivos.reduce((n, a) => n + a.u8.length, 0);
         f.querySelector('#rpInfo').textContent = '📦 ' + P.nome + ' — ' + P.arquivos.length + ' arquivos (' + (tam / 1024).toFixed(0) + ' KB)\n' + (P.idx ? '🏠 Página principal: ' + P.idx : '⚠ Não achei index.html: não dá para abrir como app.');
-        f.querySelectorAll('[data-rp]').forEach((b) => { if (b.dataset.rp !== 'fechar') b.disabled = !P.idx || (b.dataset.rp === 'servir' && !ondeServir); });
+        f.querySelectorAll('[data-rp]').forEach((b) => { if (b.dataset.rp !== 'fechar') b.disabled = b.dataset.rp === 'receita' ? !P : !P.idx || (b.dataset.rp === 'servir' && !ondeServir); });
         estado(P.idx ? 'Pronto. Escolha o que fazer.' : '');
       }
     }
@@ -159,16 +164,71 @@
       const a = b.dataset.rp;
       if (a === 'fechar') return f.remove();
       if (a === 'cb') return f.carregarCB();
+      if (a === 'receita') {
+        if (!window.AIS_receitas || !AIS_receitas.comArquivos) return estado('⚠ As receitas não carregaram.');
+        let fs = originais.length === 1 && /\.zip$/i.test(originais[0].name) ? originais : null;
+        if (!fs) { if (!window.JSZip) return estado('⚠ O leitor de zip não carregou.'); estado('⏳ Juntando o projeto num .zip…'); const z = new JSZip(); P.arquivos.forEach((x) => z.file(x.p, x.u8)); fs = [new File([await z.generateAsync({ type: 'blob' })], String(P.nome || 'projeto').replace(/\.zip$/i, '') + '.zip', { type: 'application/zip' })]; }
+        f.remove(); AIS_receitas.comArquivos(fs); return;
+      }
       try {
         if (a === 'servir') { b.disabled = true; if (PC()) await servirPC(P); else await servirTermux(P); window.AIS_ultimoServido = P.nome; b.disabled = false; return; }
-        const j = juntar(P);
-        const aviso = (j.faltou.length ? '⚠ Não achei: ' + j.faltou.slice(0, 6).join(', ') + (j.faltou.length > 6 ? '…' : '') + '. ' : '') + (j.modulos ? '⚠ Este projeto usa "import" (módulos): juntado pode não abrir; use ▶ Servir. ' : '');
+        if (a === 'limpar') { limpar(P, f); return; }
+        let j;
+        try { estado('⏳ Montando a prévia (módulos, .tsx, JSON, imagens)…'); const v = await window.AIS_previaViva(P.arquivos, P.idx); j = { html: v.html, faltou: [], modulos: 0, avisosV: v.avisos }; }
+        catch (x) { j = juntar(P); j.avisosV = ['(modo simples: ' + x.message + ')']; }
+        const aviso = (j.avisosV && j.avisosV.length ? j.avisosV.slice(0, 4).join(' · ') + ' ' : '') + (j.faltou.length ? '⚠ Não achei: ' + j.faltou.slice(0, 6).join(', ') + (j.faltou.length > 6 ? '…' : '') + '. ' : '') + '';
         if (a === 'ver') { mostrar(j.html, P.nome); estado('👁 Aberto. ' + aviso); }
         if (a === 'baixar') { const bl = new Blob([j.html], { type: 'text/html' }); const u = URL.createObjectURL(bl); const l = document.createElement('a'); l.href = u; l.download = P.nome + '-UNICO.html'; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); estado('🧩 ' + P.nome + '-UNICO.html baixado (' + j.usados + ' arquivos juntados). ' + aviso); }
         if (a === 'copiar') { await navigator.clipboard.writeText(j.html); estado('📋 HTML copiado (' + (j.html.length / 1024).toFixed(0) + ' KB). ' + aviso); }
         if (a === 'ia') { const inp = document.getElementById('userInput'); inp.value = (inp.value ? inp.value + '\n\n' : '') + 'Arquivo único do projeto ' + P.nome + ':\n```html\n' + j.html + '\n```\n'; try { MODULE_UI.autoResize(inp); } catch (er) {} f.remove(); toast('➤ O HTML juntado foi para a caixa (~' + Math.ceil(j.html.length / 4).toLocaleString('pt-BR') + ' tokens).', 'success'); }
       } catch (er) { estado('⚠ ' + er.message); b.disabled = false; }
     });
+  }
+  // ── 🧽 limpar: começa no index e segue quem chama quem; o que ninguém chama sai ──
+  const LIXO_RX = /(^|\/)(node_modules|\.git|\.cache|\.pythonlibs|\.upm|__pycache__|\.npm|\.venv|venv|site-packages|\.gradle|\.next|\.expo|__MACOSX|coverage)(\/|$)|(^|\/)(\.DS_Store|Thumbs\.db)$|\.(log|tmp|bak)$/i;
+  const SEMPRE_RX = /(^|\/)(package\.json|tsconfig\.json|vite\.config\.\w+|manifest\.json|[^/]*\.webmanifest|sw\.js|service-worker\.js|\.replit|replit\.nix|capacitor\.config\.\w+)$|(^|\/)\.github\/workflows\/|(^|\/)(readme|leia|plano|manual|mapa)[^/]*\.(md|txt)$/i;
+  function ligacoes(P) {
+    const M = new Map(P.arquivos.map((a) => [a.p, a])), nomes = new Map(); P.arquivos.forEach((a) => { const b = a.p.split('/').pop().toLowerCase(); if (!nomes.has(b)) nomes.set(b, []); nomes.get(b).push(a.p); });
+    const pastas = new Set(); P.arquivos.forEach((a) => { const s = a.p.split('/'); for (let i = 1; i < s.length; i++) pastas.add(s.slice(0, i).join('/') + '/'); });
+    const norm = (p) => { const o = []; for (const s of p.split('/')) { if (s === '..') o.pop(); else if (s && s !== '.') o.push(s); } return o.join('/'); };
+    const tenta = (b) => { for (const e of ['', '.js', '.ts', '.tsx', '.jsx', '.mjs', '.json', '.css', '/index.js', '/index.ts', '/index.tsx']) if (M.has(b + e)) return [b + e]; return pastas.has(b.replace(/\/?$/, '/')) ? P.arquivos.filter((a) => a.p.startsWith(b.replace(/\/?$/, '/'))).map((a) => a.p) : []; };
+    const res = (de, r) => { r = r.split(/[?#]/)[0]; if (!r || /^(https?:|data:|blob:|mailto:|#|\/\/)/i.test(r)) return []; const d = de.includes('/') ? de.slice(0, de.lastIndexOf('/') + 1) : '';
+      let o = r.startsWith('/') ? tenta(norm(r.slice(1))) : /^[@~]\//.test(r) ? ['client/src/', 'src/', ''].map((b) => tenta(norm(b + r.slice(2)))).find((x) => x.length) || [] : tenta(norm(d + r));
+      if (!o.length) { const b = r.split('/').pop().toLowerCase(); if (b.includes('.') && nomes.has(b)) o = nomes.get(b); } return o; };
+    const usado = new Map(), fila = [], dec = new TextDecoder();
+    const por = (p, por) => { if (!usado.has(p) && !LIXO_RX.test(p)) { usado.set(p, por); fila.push(p); } };
+    if (P.idx) por(P.idx, 'início');
+    P.arquivos.forEach((a) => { if (SEMPRE_RX.test(a.p)) por(a.p, 'configuração/manual'); if (/(^|\/)(src|client\/src)\/(main|index)\.(tsx|ts|jsx|js)$/.test(a.p)) por(a.p, 'início'); });
+    const ordem = [];
+    while (fila.length) {
+      const p = fila.shift(); ordem.push(p); if (!/\.(html?|css|m?js|cjs|jsx|tsx?|json|webmanifest|svg|vue)$/i.test(p)) continue;
+      const t = dec.decode(M.get(p).u8), refs = new Set();
+      t.replace(/(?:src|href|data|poster)\s*=\s*["']([^"'<>]+)["']/gi, (m, r) => refs.add(r)); t.replace(/url\(\s*["']?([^"')]+)["']?\s*\)/gi, (m, r) => refs.add(r));
+      t.replace(/from\s*["']([^"']+)["']|import\s*\(?\s*["']([^"']+)["']|require\(\s*["']([^"']+)["']|importScripts\(\s*["']([^"']+)["']|Worker\(\s*["']([^"']+)["']|fetch\(\s*["']([^"']+)["']/g, (m, ...g) => { const r = g.slice(0, 6).find(Boolean); if (r) refs.add(r); });
+      t.replace(/["'`]([\w@~.\-\/]{2,160}\.[a-z0-9]{1,6})["'`]/gi, (m, r) => refs.add(r)); t.replace(/["'`]((?:\.{0,2}\/)?[\w@~.\-]+(?:\/[\w@~.\-]+)*\/)["'`]/g, (m, r) => refs.add(r));
+      refs.forEach((r) => res(p, r).forEach((x) => por(x, p)));
+    }
+    return { usado, ordem };
+  }
+  function limpar(P, f) {
+    const { usado, ordem } = ligacoes(P);
+    const lixo = P.arquivos.filter((a) => LIXO_RX.test(a.p)), sobra = P.arquivos.filter((a) => !usado.has(a.p) && !LIXO_RX.test(a.p));
+    const peso = (p) => /\.html?$/i.test(p) ? 0 : /\.css$/i.test(p) ? 1 : /\.(m?js|tsx?|jsx)$/i.test(p) ? 2 : 3;
+    const fica = ordem.map((p) => P.arquivos.find((a) => a.p === p)).sort((a, b) => (a.p === P.idx ? -1 : b.p === P.idx ? 1 : 0) || peso(a.p) - peso(b.p) || ordem.indexOf(a.p) - ordem.indexOf(b.p));
+    const box = document.createElement('div'); box.id = 'rpLimpo';
+    box.innerHTML = '<p><b>🧽 Fica: ' + fica.length + '</b> (o que o projeto usa, em ordem: página → estilos → scripts → resto). <b>Sai: ' + (sobra.length + lixo.length) + '</b> (' + sobra.length + ' que ninguém chama + ' + lixo.length + ' de lixo). Os de "ninguém chama" vêm desmarcados — marque o que quiser manter.</p>' +
+      '<div style="max-height:34vh;overflow:auto;font-size:13px">' + sobra.map((a) => '<label style="display:flex;gap:6px;padding:3px 0"><input type="checkbox" data-sobra="' + esc(a.p) + '"> ' + esc(a.p) + '</label>').join('') + '</div>' +
+      '<div class="rpL"><button class="f" data-lp="editor">📂 Abrir o projeto limpo no Editor</button><button data-lp="zip">⬇ Baixar o .zip limpo</button><button data-lp="usar">👁 Usar o limpo aqui</button></div>';
+    const velho = f.querySelector('#rpLimpo'); if (velho) velho.remove();
+    f.querySelector('#rpEstado').before(box);
+    const escolhido = () => { const extra = [...box.querySelectorAll('[data-sobra]:checked')].map((c) => P.arquivos.find((a) => a.p === c.dataset.sobra)); return { nome: P.nome + '-limpo', arquivos: fica.concat(extra), idx: P.idx }; };
+    box.onclick = async (e) => {
+      const b = e.target.closest('[data-lp]'); if (!b) return; const L = escolhido();
+      if (b.dataset.lp === 'editor') { if (window.AIS_editorProjeto) { await AIS_editorProjeto.carregarNoEditor({ nome: L.nome, arq: L.arquivos }); f.remove(); } else estado('Editor indisponível.'); }
+      if (b.dataset.lp === 'zip') { const z = new JSZip(); L.arquivos.forEach((a) => z.file(L.nome + '/' + a.p, a.u8)); z.file(L.nome + '/LIMPEZA.md', '# Ficaram de fora\n' + sobra.filter((a) => !L.arquivos.includes(a)).map((a) => '- ' + a.p).join('\n') + '\n\n(+ ' + lixo.length + ' arquivos de lixo)\n'); const bl = await z.generateAsync({ type: 'blob', compression: 'DEFLATE' }); const u = URL.createObjectURL(bl), l = document.createElement('a'); l.href = u; l.download = L.nome + '.zip'; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); estado('🧽 Zip limpo: ' + L.arquivos.length + ' arquivos.'); }
+      if (b.dataset.lp === 'usar') { P.arquivos = L.arquivos; P.nome = L.nome; estado('🧽 Agora o 👁 Abrir aqui usa o projeto limpo (' + L.arquivos.length + ' arquivos).'); }
+    };
+    estado('🧽 Pronto — confira abaixo.');
   }
   function mostrar(html, nome) {
     const v = document.createElement('div'); v.id = 'rpVer';

@@ -1,22 +1,22 @@
 # 📋 Plano do projeto: sk-juridico-html-pc (11)
 
-_Gerado em 10/12/2026, 01:42:42 — sem IA, lendo os arquivos._
+_Gerado em 17/12/2026, 00:51:39 — sem IA, lendo os arquivos._
 
 ## 📊 Visão geral
 | Item | Valor |
 |---|---|
-| Arquivos | 252 |
-| Linhas | 34.187 |
+| Arquivos | 304 |
+| Linhas | 35.927 |
 | Telas/páginas | 24 |
 | Rotas do backend | 0 |
-| Chamadas do app | 3 |
+| Chamadas do app | 7 |
 | Tabelas do banco | 0 |
 | Variáveis de ambiente | 7 |
 
-**Linguagens:** JavaScript (169), HTML (24), Markdown (14), Batch (Windows) (8), Python (8), Imagem (7), Shell (6), JSON (5), Outros (4), CSS (4), Imagem SVG (2), YAML (1)
+**Linguagens:** JavaScript (187), Imagem (35), HTML (24), Markdown (12), Python (10), Batch (Windows) (7), Shell (6), Imagem SVG (6), JSON (6), Outros (4), CSS (4), Ícone (2), YAML (1)
 
 ## 💡 O que fazer (em ordem)
-1. 🧹 Tirar a Replit de 39 arquivo(s) (🏗️ Preparar → Fazer tudo)
+1. 🧹 Tirar a Replit de 46 arquivo(s) (🏗️ Preparar → Fazer tudo)
 2. 🔌 O app chama 1 endereço(s) que o backend deste projeto NÃO tem — veja "O que falta no backend"
 3. 🔐 Criar um .env.example com: DADOS_EM, DATAJUD_KEY, LOCALAPPDATA, PONTE_BASE, PONTE_CODIGO, PONTE_PORTA, TESTE_SAIR (os valores você coloca no servidor, nunca no código)
 
@@ -26,6 +26,7 @@ _Gerado em 10/12/2026, 01:42:42 — sem IA, lendo os arquivos._
 - `app/ferramentas/meu-chat/index.html`
 - `app/ferramentas/navegador-sk/index.html`
 - `app/index.html`
+- `index.html`
 
 ## ⌨️ Comandos (package.json)
 | Pasta | Comando | O que roda |
@@ -44,22 +45,22 @@ _Gerado em 10/12/2026, 01:42:42 — sem IA, lendo os arquivos._
 | `app/ferramentas/conversor-indices.html` | app/ferramentas/conversor-indices.html |
 | `app/ferramentas/datajud.html` | app/ferramentas/datajud.html |
 | `app/ferramentas/estudio-historias/index.html` | app/ferramentas/estudio-historias/index.html |
+| `app/ferramentas/extrator-juridico.html` | app/ferramentas/extrator-juridico.html |
 | `app/ferramentas/extrator-regras.html` | app/ferramentas/extrator-regras.html |
 | `app/ferramentas/extrator.html` | app/ferramentas/extrator.html |
 | `app/ferramentas/gerenciador-chaves.html` | app/ferramentas/gerenciador-chaves.html |
 | `app/ferramentas/limpador.html` | app/ferramentas/limpador.html |
 | `app/ferramentas/meu-chat/index.html` | app/ferramentas/meu-chat/index.html |
-| `app/ferramentas/montador-simples.html` | app/ferramentas/montador-simples.html |
+| `app/ferramentas/montador-padroes.html` | app/ferramentas/montador-padroes.html |
 | `app/ferramentas/montador.html` | app/ferramentas/montador.html |
 | `app/ferramentas/navegador-sk/index.html` | app/ferramentas/navegador-sk/index.html |
-| `app/ferramentas/organizador.html` | app/ferramentas/organizador.html |
 | `app/ferramentas/perito.html` | app/ferramentas/perito.html |
 | `app/ferramentas/testar-ia.html` | app/ferramentas/testar-ia.html |
+| `app/ferramentas/token-pdpj.html` | app/ferramentas/token-pdpj.html |
 | `app/ferramentas/transcrever.html` | app/ferramentas/transcrever.html |
-| `app/ferramentas/verificador-citacoes.html` | app/ferramentas/verificador-citacoes.html |
-| `app/ferramentas/versao-netlify.html` | app/ferramentas/versao-netlify.html |
 | `app/index.html` | app/index.html |
 | `electron/navegador.html` | electron/navegador.html |
+| `index.html` | index.html |
 
 ## 🖥️ Rotas do backend
 _Nenhum encontrado._
@@ -69,6 +70,10 @@ _Nenhum encontrado._
 |---|---|---|
 | GET | `/proxy/ia` | app/ferramentas/estudio-historias/js/10-ia.js |
 | POST | `/proxy/ia` | app/js/10-ia.js |
+| GET | `/sk-status` | app/js/72-terminal-pc.js |
+| POST | `/pc/gravar` | app/js/72-terminal-pc.js |
+| POST | `/chat/completions` | app/js/lib/ferr/extrator-juridico_html.js |
+| POST | `/proxy/pdpj` | app/js/lib/ferr/token-pdpj_html.js |
 | GET | `/api/` | electron/faxina.cjs |
 
 ## 🔌 O que falta no backend
@@ -93,11 +98,11 @@ _Nenhuma tabela encontrada._
 _Só os nomes. Os valores (chaves, senhas) nunca vão no código nem no GitHub._
 
 ## 🤖 IA usada
-- openrouter.ai
-- api.groq.com
 - generativelanguage.googleapis.com
-- console.groq.com
+- api.groq.com
+- openrouter.ai
 - api.openai.com
+- console.groq.com
 - platform.openai.com
 - api.anthropic.com
 - console.anthropic.com
@@ -128,6 +133,7 @@ _Só os nomes. Os valores (chaves, senhas) nunca vão no código nem no GitHub._
 - assistente-juridico.local
 - bejewelled-bienenstitch-3f78dd.netlify.app
 - bucolic-babka-4c12ea.netlify.app
+- calculadorajuridica.com.br
 - cdn.jsdelivr.net
 - cdn.tailwindcss.com
 - cdnjs.cloudflare.com
@@ -140,10 +146,16 @@ _Só os nomes. Os valores (chaves, senhas) nunca vão no código nem no GitHub._
 - dadosabertos.bcb.gov.br
 - dev.to
 - discuss.ai.google.dev
-- duckduckgo.com
+- domicilio-eletronico.pdpj.jus.br
+- esaj.tjsp.jus.br
+- esm.sh
+- extrator-juridico.app
 - fonts.googleapis.com
 - fonts.gstatic.com
+- gateway.cloud.pje.jus.br
+- gateway.stg.cloud.pje.jus.br
 - generativelanguage.googleapis.com
+- git-scm.com
 - github.com
 - google.serper.dev
 - hilarious-profiterole-c0c785.netlify.app
@@ -153,8 +165,10 @@ _Só os nomes. Os valores (chaves, senhas) nunca vão no código nem no GitHub._
 - jorgecaldeira62-gif.github.io
 - jurisprudencia.stf.jus.br
 - maikonadvogadomg-alt.github.io
+- meu.inss.gov.br
 - meuchat.local
 - monica.im
+- nodejs.org
 - nominatim.openstreetmap.org
 - ns.adobe.com
 - ollama.com
@@ -168,27 +182,20 @@ _Só os nomes. Os valores (chaves, senhas) nunca vão no código nem no GitHub._
 - platform.monica.im
 - platform.openai.com
 - portal.stf.jus.br
+- portal.tcu.gov.br
 - portal.trt3.jus.br
+- previdenciario.com.br
 - pt.wikipedia.org
 - purl.org
 - r.jina.ai
-- raw.github.com
-- raw.githubusercontent.com
-- scon.stj.jus.br
-- serper.dev
-- seu-site.netlify.app
-- seunome.github.io
-- shskwmhqxvkvsjifnyry.supabase.co
-- site.com
-- stuartk.com
-- stuk.github.io
-- supabase.com
 
 ## 📦 Peças principais (dependências)
-`axios` · `cors` · `msedge-tts` · `pg` · `react` · `react-dom` · `ws`
+`msedge-tts` · `pg` · `ws`
 
 ## 🧹 Arquivos com coisa da Replit
+- app/ferramentas/ai-studio/js/ferramentas-extras.js
 - app/ferramentas/ai-studio/js/kits-terminal.js
+- app/ferramentas/ai-studio/js/receitas-prontas.js
 - app/ferramentas/ai-studio/js/rodar-projeto.js
 - app/ferramentas/ai-studio/js/sk-repo.js
 - app/ferramentas/ai-studio/kits/organizar.py
@@ -223,10 +230,15 @@ _Só os nomes. Os valores (chaves, senhas) nunca vão no código nem no GitHub._
 - app/js/lib/ferr/banco-neon_html.js
 - app/js/lib/ferr/calculadora-sentenca_html.js
 - app/js/lib/ferr/meu-chat.js
+- app/js/lib/ferr/token-pdpj_html.js
 - app/js/lib/playground-replit.js
+- app/js/lib/receitas-prontas.js
 - app/js/lib/reconhecer.js
+- app/service-worker.js
 - app/sw.js
 - electron/main.cjs
+- service-worker.js
+- SK-Juridico-PC.py
 
 ## 🔁 Roteiro para recriar fora da Replit
 1. Importar o projeto no Mini SK e tocar em 🏗️ Preparar → ✅ Fazer tudo (tira a Replit, cria os arquivos que faltam).
@@ -250,16 +262,26 @@ _Só os nomes. Os valores (chaves, senhas) nunca vão no código nem no GitHub._
 │  │  │  │  └─ icon-512.png
 │  │  │  ├─ 📁 js/
 │  │  │  │  ├─ ais-tudo.js
+│  │  │  │  ├─ baixar-seguro.js
 │  │  │  │  ├─ celular-firme.js
 │  │  │  │  ├─ conversa-celular.js
 │  │  │  │  ├─ economico.js
 │  │  │  │  ├─ editor-projeto.js
+│  │  │  │  ├─ ferramentas-extras.js
+│  │  │  │  ├─ github-projeto.js
+│  │  │  │  ├─ juridico-motor.js
 │  │  │  │  ├─ kits-terminal.js
+│  │  │  │  ├─ modo-juridico.js
 │  │  │  │  ├─ pacotes.js
 │  │  │  │  ├─ partes-juntar.js
 │  │  │  │  ├─ pc-acoes.js
 │  │  │  │  ├─ pc-extras.js
 │  │  │  │  ├─ ponte-pai.js
+│  │  │  │  ├─ previa-viva.js
+│  │  │  │  ├─ receitas-guardar.js
+│  │  │  │  ├─ receitas-leitor.js
+│  │  │  │  ├─ receitas-prontas.js
+│  │  │  │  ├─ receitas.js
 │  │  │  │  ├─ repo-ais.js
 │  │  │  │  ├─ rodar-projeto.js
 │  │  │  │  ├─ saldo-comum.js
@@ -365,6 +387,7 @@ _Só os nomes. Os valores (chaves, senhas) nunca vão no código nem no GitHub._
 │  │  │  │  ├─ 43-links.js
 │  │  │  │  ├─ 44-docs.js
 │  │  │  │  ├─ 45-mesa.js
+│  │  │  │  ├─ 46-mesa-kits.js
 │  │  │  │  ├─ 50-internet.js
 │  │  │  │  ├─ 60-previa.js
 │  │  │  │  ├─ 70-texto.js
@@ -407,21 +430,35 @@ _Só os nomes. Os valores (chaves, senhas) nunca vão no código nem no GitHub._
 │  │  ├─ comunicacoes.html
 │  │  ├─ conversor-indices.html
 │  │  ├─ datajud.html
+│  │  ├─ extrator-juridico.html
 │  │  ├─ extrator-regras.html
 │  │  ├─ extrator.html
 │  │  ├─ gerenciador-chaves.html
 │  │  ├─ limpador.html
-│  │  ├─ montador-simples.html
+│  │  ├─ montador-padroes.html
 │  │  ├─ montador.html
-│  │  ├─ organizador.html
 │  │  ├─ perito.html
 │  │  ├─ testar-ia.html
-│  │  ├─ transcrever.html
-│  │  ├─ verificador-citacoes.html
-│  │  └─ versao-netlify.html
+│  │  ├─ token-pdpj.html
+│  │  └─ transcrever.html
 │  ├─ 📁 icons/
+│  │  ├─ apple-touch-icon.png
+│  │  ├─ icon-128.png
+│  │  ├─ icon-144.png
+│  │  ├─ icon-152.png
+│  │  ├─ icon-16.png
+│  │  ├─ icon-180.png
 │  │  ├─ icon-192.png
-│  │  └─ icon-512.png
+│  │  ├─ icon-32.png
+│  │  ├─ icon-384.png
+│  │  ├─ icon-48.png
+│  │  ├─ icon-512.png
+│  │  ├─ icon-72.png
+│  │  ├─ icon-96.png
+│  │  ├─ icon.svg
+│  │  ├─ maskable-192.png
+│  │  ├─ maskable-512.png
+│  │  └─ maskable.svg
 │  ├─ 📁 js/
 │  │  ├─ 📁 lib/
 │  │  │  ├─ 📁 ferr/
@@ -434,26 +471,30 @@ _Só os nomes. Os valores (chaves, senhas) nunca vão no código nem no GitHub._
 │  │  │  │  ├─ datajud_html.js
 │  │  │  │  ├─ estudio-historias.js
 │  │  │  │  ├─ extrator_html.js
+│  │  │  │  ├─ extrator-juridico_html.js
 │  │  │  │  ├─ extrator-regras_html.js
 │  │  │  │  ├─ gerenciador-chaves_html.js
 │  │  │  │  ├─ limpador_html.js
 │  │  │  │  ├─ meu-chat.js
 │  │  │  │  ├─ montador_html.js
-│  │  │  │  ├─ montador-simples_html.js
+│  │  │  │  ├─ montador-padroes_html.js
 │  │  │  │  ├─ navegador-sk.js
-│  │  │  │  ├─ organizador_html.js
 │  │  │  │  ├─ perito_html.js
 │  │  │  │  ├─ testar-ia_html.js
-│  │  │  │  ├─ transcrever_html.js
-│  │  │  │  ├─ verificador-citacoes_html.js
-│  │  │  │  └─ versao-netlify_html.js
+│  │  │  │  ├─ token-pdpj_html.js
+│  │  │  │  └─ transcrever_html.js
 │  │  │  ├─ conta-neon.js
 │  │  │  ├─ nuvem-neon.js
 │  │  │  ├─ playground-replit.js
+│  │  │  ├─ previa-viva.js
+│  │  │  ├─ receitas-guardar.js
+│  │  │  ├─ receitas-leitor.js
+│  │  │  ├─ receitas-prontas.js
 │  │  │  ├─ reconhecer.js
 │  │  │  ├─ saldo-comum.js
 │  │  │  └─ segredos.js
 │  │  ├─ 00-core.js
+│  │  ├─ 02-tema.js
 │  │  ├─ 10-ia.js
 │  │  ├─ 11-saldo.js
 │  │  ├─ 12-online.js
@@ -480,6 +521,7 @@ _Só os nomes. Os valores (chaves, senhas) nunca vão no código nem no GitHub._
 │  │  ├─ 56-restaurar.js
 │  │  ├─ 60-codigos.js
 │  │  ├─ 70-ferramentas.js
+│  │  ├─ 72-terminal-pc.js
 │  │  ├─ 80-config.js
 │  │  ├─ 99-app.js
 │  │  ├─ conta-neon-embutida.js
@@ -501,12 +543,14 @@ _Só os nomes. Os valores (chaves, senhas) nunca vão no código nem no GitHub._
 │  │  ├─ consertar-ollama-termux.sh
 │  │  ├─ faxina-pc.bat
 │  │  └─ faxina-termux.sh
+│  ├─ favicon.ico
 │  ├─ index.html
 │  ├─ LEIA-ME.md
 │  ├─ manifest.json
 │  ├─ netlify.toml
 │  ├─ per1.png
 │  ├─ README.md
+│  ├─ service-worker.js
 │  └─ sw.js
 ├─ 📁 electron/
 │  ├─ faxina.cjs
@@ -519,10 +563,31 @@ _Só os nomes. Os valores (chaves, senhas) nunca vão no código nem no GitHub._
 │  ├─ saude.cjs
 │  ├─ terminal.cjs
 │  └─ voz.cjs
+├─ 📁 icons/
+│  ├─ apple-touch-icon.png
+│  ├─ icon-128.png
+│  ├─ icon-144.png
+│  ├─ icon-152.png
+│  ├─ icon-16.png
+│  ├─ icon-180.png
+│  ├─ icon-192.png
+│  ├─ icon-32.png
+│  ├─ icon-384.png
+│  ├─ icon-48.png
+│  ├─ icon-512.png
+│  ├─ icon-72.png
+│  ├─ icon-96.png
+│  ├─ icon.svg
+│  ├─ maskable-192.png
+│  ├─ maskable-512.png
+│  └─ maskable.svg
 ├─ .gitignore
-├─ ABRIR-JURIDICO.bat
+├─ favicon.ico
+├─ index.html
 ├─ LEIA-ME.md
+├─ manifest.json
 ├─ package.json
-├─ PLANO.md
-└─ RECEITA.md
+├─ service-worker.js
+├─ sk_terminal.py
+└─ SK-Juridico-PC.py
 ```

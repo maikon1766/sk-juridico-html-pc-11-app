@@ -7,7 +7,7 @@
 (function () {
   'use strict';
   const J = (window.J = {});
-  J.versao = 'SK HTML 10/12-C';
+  J.versao = 'SK HTML 16/12-AM';
 
   J.$ = (s, el) => (el || document).querySelector(s);
   J.$$ = (s, el) => Array.from((el || document).querySelectorAll(s));
